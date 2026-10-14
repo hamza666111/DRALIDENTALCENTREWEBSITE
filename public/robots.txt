@@ -1,0 +1,6 @@
+# DADC Dental Clinic — Robots Exclusion Protocol
+User-agent: *
+Allow: /
+
+# Canonical XML Sitemap
+Sitemap: https://example.com/sitemap.xml

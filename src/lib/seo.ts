@@ -1,0 +1,441 @@
+import { articleBodies, clinic, getService, pricing, seo, services, showDrafts } from '../config/site'
+import { findVisibleArticle } from './articles'
+import { publishedClinicians } from './clinicians'
+import type { Route } from './router'
+
+export interface Meta {
+  title: string
+  description: string
+  canonical: string
+  noindex: boolean
+  ogType: 'website' | 'article'
+  ogImage: string
+  crumbs: { name: string; path: string }[]
+  jsonLd: object[]
+}
+
+export interface SitemapEntry {
+  loc: string
+  lastmod: string
+  changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
+  priority: string
+}
+
+/**
+ * Returns the effective base URL without trailing slash.
+ * Respects configured domain, browser origin, or safe placeholder fallback.
+ */
+export const getBaseUrl = (): string => {
+  if (seo.domain && seo.domain.trim()) {
+    return seo.domain.replace(/\/+$/, '')
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    !window.location.origin.includes('localhost') &&
+    !window.location.origin.includes('127.0.0.1')
+  ) {
+    return window.location.origin.replace(/\/+$/, '')
+  }
+  return (seo.defaultBaseUrl || 'https://example.com').replace(/\/+$/, '')
+}
+
+/**
+ * Converts a relative site path into an absolute canonical URL.
+ */
+export const absolute = (path: string): string => {
+  const base = getBaseUrl()
+  const clean = path.startsWith('/') ? path : `/${path}`
+  return `${base}${clean}`
+}
+
+/**
+ * Core static pages SEO metadata.
+ * Titles: 50–60 chars, front-loaded with primary keywords + brand.
+ * Descriptions: 140–160 chars, action-oriented with a clear value proposition.
+ */
+const pages: Record<string, { title: string; description: string; crumb?: string }> = {
+  home: {
+    title: `${clinic.name} | Modern Dentistry With Gentle Care`,
+    description: 'Modern dentistry with gentle care in Lahore. Explore scaling & polishing, dental implants, clear aligners, RCT, transparent fees, and book on WhatsApp.',
+  },
+  services: {
+    title: `Dental Treatments & Transparent Fee Guide | ${clinic.name}`,
+    description: 'Compare dental treatments across preventive, restorative, and cosmetic care. Review transparent fee estimates, inclusions, and book consultations.',
+    crumb: 'Services',
+  },
+  work: {
+    title: `Before & After Dental Smile Case Studies | ${clinic.name}`,
+    description: 'Explore documented before-and-after smile results from consented patients. Learn about tailored treatment options and schedule your smile evaluation.',
+    crumb: 'Our work',
+  },
+  reviews: {
+    title: `Verified Patient Reviews & Experiences | ${clinic.name}`,
+    description: 'Read authentic, verified patient reviews. Discover how our gentle clinicians help patients feel relaxed, supported, and confident in care.',
+    crumb: 'Reviews',
+  },
+  team: {
+    title: `Meet Our Qualified Dentists & Care Team | ${clinic.name}`,
+    description: 'Meet Dr. Ali Azhar (Founder), Dr. Maria Khan (Orthodontist), and Dr. Usman Tariq (Oral Surgery) at Dr Ali Dental Centre. Verified PMDC credentials and gentle care in Lahore.',
+    crumb: 'Team',
+  },
+  about: {
+    title: `About Our Gentle Dental Practice & Care | ${clinic.name}`,
+    description: 'Discover our patient-first philosophy: unhurried appointments, transparent communication, and long-term oral health. Learn more about our gentle clinic.',
+    crumb: 'About',
+  },
+  blog: {
+    title: `Oral Health Guides & Dental Care Journal | ${clinic.name}`,
+    description: 'Read expert oral health guides, treatment cost breakdowns, and daily dental care tips clinically reviewed by our dentists. Empower your oral wellness.',
+    crumb: 'Blog',
+  },
+  contact: {
+    title: `Book Dental Appointment & Clinic Location | ${clinic.name}`,
+    description: 'Get in touch with our clinic to schedule your dental visit. Find opening hours, contact details, clinic directions, or request your appointment via WhatsApp.',
+    crumb: 'Contact',
+  },
+  privacy: {
+    title: `Privacy Policy & Patient Data Protection | ${clinic.name}`,
+    description: 'Learn how we handle and protect personal information submitted through our website. Read our transparent patient privacy policy and data rights.',
+    crumb: 'Privacy policy',
+  },
+  accessibility: {
+    title: `Accessibility Statement & Clinic Access | ${clinic.name}`,
+    description: 'Read our commitment to web and on-site accessibility, keyboard navigation, screen-reader support, and inclusive patient care facilities.',
+    crumb: 'Accessibility statement',
+  },
+  notFound: {
+    title: `Page Not Found | ${clinic.name}`,
+    description: 'The requested dental clinic page could not be located. Browse all available treatments, clinic details, or contact us directly.',
+  },
+}
+
+/**
+ * Universal Site-wide Organization / LocalBusiness (Dentist) Schema.
+ */
+function getOrganizationLd(): object {
+  const base = getBaseUrl()
+  const org: Record<string, any> = {
+    '@context': 'https://schema.org',
+    '@type': 'Dentist',
+    '@id': `${base}/#organization`,
+    name: `${clinic.name} Dental Clinic`,
+    alternateName: clinic.name,
+    url: base,
+    logo: absolute(clinic.logo.src || '/favicon.svg'),
+    image: absolute(seo.socialImage || '/og-image.jpg'),
+    description: seo.defaultDescription,
+    priceRange: pricing.currency ? `${pricing.currency} $$` : '$$',
+    medicalSpecialty: 'Dentistry',
+    currenciesAccepted: pricing.currency || 'USD',
+  }
+
+  if (clinic.address && clinic.city) {
+    org.address = {
+      '@type': 'PostalAddress',
+      streetAddress: clinic.address,
+      addressLocality: clinic.city,
+      ...(clinic.postcode ? { postalCode: clinic.postcode } : {}),
+    }
+  }
+
+  if (clinic.phone) {
+    org.telephone = clinic.phone
+  }
+
+  if (clinic.email) {
+    org.email = clinic.email
+  }
+
+  if (clinic.openingHours && clinic.openingHours.length > 0) {
+    org.openingHoursSpecification = clinic.openingHours.map((h) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: h.days,
+      description: h.hours,
+    }))
+  }
+
+  return org
+}
+
+/**
+ * Compiles comprehensive SEO metadata, social graph tags, and machine-readable JSON-LD schemas.
+ */
+export function metaFor(route: Route, path: string): Meta {
+  const homeCrumb = { name: 'Home', path: '/' }
+  let m = pages[route.name] ?? pages.notFound
+  let crumbs = m.crumb ? [homeCrumb, { name: m.crumb, path }] : []
+  let noindex = route.name === 'notFound'
+  let ogType: 'website' | 'article' = 'website'
+  let ogImage = absolute(seo.socialImage || '/og-image.jpg')
+  const jsonLd: object[] = []
+
+  // Always include site-wide Organization / Dentist schema on all valid pages
+  if (route.name !== 'notFound') {
+    jsonLd.push(getOrganizationLd())
+  }
+
+  // --- Service Detail Route (/services/:slug/) ---
+  if (route.name === 'service') {
+    const s = getService(route.slug)
+    if (!s) {
+      m = pages.notFound
+      noindex = true
+    } else {
+      m = {
+        title: `${s.name} Treatment, Process & Pricing | ${clinic.name} Clinic`,
+        description: `Learn what to expect from ${s.name.toLowerCase()} at DADC: step-by-step treatment journey, suitability criteria, clear fees, and aftercare. Book via WhatsApp.`,
+      }
+      crumbs = [homeCrumb, { name: 'Services', path: '/services/' }, { name: s.name, path }]
+      if (s.image) {
+        ogImage = absolute(s.image)
+      }
+
+      // MedicalProcedure / Service Schema
+      const procedureLd: Record<string, any> = {
+        '@context': 'https://schema.org',
+        '@type': 'MedicalProcedure',
+        '@id': `${absolute(path)}#procedure`,
+        name: `${s.name} Dental Treatment`,
+        description: s.summary,
+        bodyLocation: 'Mouth',
+        procedureType: s.procedureType || 'NoninvasiveProcedure',
+        provider: { '@id': `${getBaseUrl()}/#organization` },
+        url: absolute(path),
+      }
+
+      if (s.fee.amount !== null || s.fee.basis) {
+        procedureLd.offers = {
+          '@type': 'Offer',
+          priceCurrency: pricing.currency || 'USD',
+          ...(s.fee.amount !== null ? { price: s.fee.amount } : {}),
+          priceSpecification: {
+            '@type': 'PriceSpecification',
+            priceCurrency: pricing.currency || 'USD',
+            description: s.fee.basis || 'Fee confirmed upon consultation',
+          },
+          availability: 'https://schema.org/InStock',
+          url: absolute(path),
+        }
+      }
+
+      if (s.suitability) {
+        procedureLd.audience = {
+          '@type': 'Audience',
+          audienceType: s.suitability,
+        }
+      }
+
+      jsonLd.push(procedureLd)
+
+      // FAQPage Schema (captures Google AI Overview & rich FAQ snippets)
+      if (s.faqs && s.faqs.length > 0) {
+        jsonLd.push({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          '@id': `${absolute(path)}#faq`,
+          mainEntity: s.faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.answer,
+            },
+          })),
+        })
+      }
+    }
+  }
+
+  // --- Services Listing Route (/services/) ---
+  if (route.name === 'services') {
+    // Generate ItemList of treatments
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      '@id': `${absolute(path)}#treatments`,
+      name: 'Dental Care Treatments & Services',
+      description: 'Comprehensive preventive, restorative, and cosmetic dental treatments offered at DADC.',
+      itemListElement: services.map((s, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: s.name,
+        url: absolute(`/services/${s.slug}/`),
+        description: s.summary,
+      })),
+    })
+
+    // General Service Hub FAQs
+    const generalFaqs = [
+      { question: 'How do I know which dental treatment I need?', answer: 'You do not need to know in advance. Describe your concern when contacting us and our team will schedule an appropriate diagnostic evaluation.' },
+      { question: 'Why are fees shown as “to be confirmed”?', answer: 'Initial fees depend on individual clinical assessment. A transparent, written estimate is always provided before any treatment begins.' },
+      { question: 'Can I ask a question before booking?', answer: 'Yes. You are welcome to message our team on WhatsApp for friendly, obligation-free guidance before booking an appointment.' },
+    ]
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': `${absolute(path)}#faq`,
+      mainEntity: generalFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer,
+        },
+      })),
+    })
+  }
+
+  // --- Blog Article Route (/blog/:slug/) ---
+  if (route.name === 'article') {
+    const a = findVisibleArticle(route.slug)
+    if (!a || !articleBodies[route.slug]) {
+      m = pages.notFound
+      noindex = true
+    } else {
+      ogType = 'article'
+      m = {
+        title: `${a.title} | ${clinic.name} Oral Health Journal`,
+        description: a.excerpt,
+      }
+      crumbs = [homeCrumb, { name: 'Blog', path: '/blog/' }, { name: a.title, path }]
+      ogImage = absolute(a.image)
+
+      // Machine-Readable BlogPosting Schema
+      jsonLd.push({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        '@id': `${absolute(path)}#article`,
+        headline: a.title,
+        description: a.excerpt,
+        image: [absolute(a.image)],
+        datePublished: a.published || '2026-03-20',
+        dateModified: a.lastmod || a.published || '2026-04-01',
+        mainEntityOfPage: absolute(path),
+        articleSection: a.category,
+        inLanguage: seo.locale,
+        keywords: (a.keywords || []).join(', '),
+        author: {
+          '@type': 'Person',
+          name: a.author || `${clinic.name} Clinical Team`,
+        },
+        publisher: {
+          '@type': 'Dentist',
+          '@id': `${getBaseUrl()}/#organization`,
+          name: `${clinic.name} Dental Clinic`,
+          logo: {
+            '@type': 'ImageObject',
+            url: absolute('/favicon.svg'),
+          },
+        },
+      })
+    }
+  }
+
+  // --- Team Route (/team/) ---
+  if (route.name === 'team' && !publishedClinicians().length && !showDrafts) {
+    noindex = true
+  }
+
+  // --- BreadcrumbList Schema on all nested pages ---
+  if (crumbs.length > 1) {
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      '@id': `${absolute(path)}#breadcrumbs`,
+      itemListElement: crumbs.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: absolute(c.path),
+      })),
+    })
+  }
+
+  return {
+    title: m.title,
+    description: m.description,
+    canonical: absolute(path),
+    noindex,
+    ogType,
+    ogImage,
+    crumbs,
+    jsonLd,
+  }
+}
+
+/**
+ * Returns structured sitemap data with canonical URLs, change frequencies, and logical priorities.
+ */
+export function getSitemapEntries(): SitemapEntry[] {
+  const today = new Date().toISOString().slice(0, 10)
+  const entries: SitemapEntry[] = []
+
+  // Core static pages with assigned priorities
+  entries.push({ loc: absolute('/'), lastmod: today, changefreq: 'weekly', priority: '1.0' })
+  entries.push({ loc: absolute('/services/'), lastmod: today, changefreq: 'weekly', priority: '0.9' })
+  entries.push({ loc: absolute('/contact/'), lastmod: today, changefreq: 'monthly', priority: '0.8' })
+  entries.push({ loc: absolute('/blog/'), lastmod: today, changefreq: 'weekly', priority: '0.8' })
+  entries.push({ loc: absolute('/work/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
+  entries.push({ loc: absolute('/reviews/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
+  entries.push({ loc: absolute('/team/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
+  entries.push({ loc: absolute('/about/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
+
+  // Service pages (high commercial priority: 0.8)
+  for (const s of services) {
+    entries.push({
+      loc: absolute(`/services/${s.slug}/`),
+      lastmod: s.lastmod || today,
+      changefreq: 'weekly',
+      priority: '0.8',
+    })
+  }
+
+  // Published / Reviewed Blog Articles (priority: 0.7)
+  const publishedArticles = Object.keys(articleBodies).map(findVisibleArticle).filter((a) => Boolean(a))
+  for (const a of publishedArticles) {
+    if (!a) continue
+    entries.push({
+      loc: absolute(`/blog/${a.slug}/`),
+      lastmod: a.lastmod || a.published || today,
+      changefreq: 'monthly',
+      priority: '0.7',
+    })
+  }
+
+  // Utility & Legal pages (priority: 0.3)
+  entries.push({ loc: absolute('/privacy/'), lastmod: today, changefreq: 'yearly', priority: '0.3' })
+  entries.push({ loc: absolute('/accessibility/'), lastmod: today, changefreq: 'yearly', priority: '0.3' })
+
+  return entries
+}
+
+/**
+ * Generates standards-compliant XML sitemap content.
+ */
+export function generateSitemapXml(): string {
+  const entries = getSitemapEntries()
+  const xmlUrls = entries
+    .map(
+      (e) => `  <url>
+    <loc>${e.loc}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+    <changefreq>${e.changefreq}</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`
+    )
+    .join('\n')
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${xmlUrls}
+</urlset>
+`
+}
+
+export { showDrafts }
+
+/**
+ * Returns raw path strings for all indexable sitemap pages.
+ */
+export const sitemapPaths = (): string[] => getSitemapEntries().map((e) => e.loc)
