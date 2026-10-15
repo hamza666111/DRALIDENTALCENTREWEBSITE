@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { clinic, navItems } from '../config/site'
 import { isActive, Link, useRouter } from '../lib/router'
-import { Close, Menu } from './Icons'
+import { Close, Clock, Menu, Pin } from './Icons'
 import Logo from './Logo'
 import WhatsAppCTA from './WhatsAppCTA'
 
@@ -21,6 +21,13 @@ export default function SiteHeader() {
   }, [])
 
   useEffect(() => setOpen(false), [path])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1400px)')
+    const closeDesktop = () => { if (mq.matches) setOpen(false) }
+    mq.addEventListener('change', closeDesktop)
+    return () => mq.removeEventListener('change', closeDesktop)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -50,12 +57,13 @@ export default function SiteHeader() {
   }, [open])
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-surface/95 backdrop-blur-sm transition-shadow duration-300 ${scrolled ? 'border-line shadow-[0_6px_24px_-12px_rgba(17,23,25,0.18)]' : 'border-transparent'}`}>
+    <header className={`site-header sticky top-0 z-40 border-b bg-surface/95 backdrop-blur-sm transition-shadow duration-300 ${scrolled ? 'border-line shadow-[0_6px_24px_-12px_rgba(17,23,25,0.18)]' : 'border-transparent'}`}>
+      {path === '/' && <div className="site-header-top"><span><Pin size={12} />{clinic.city}</span>{clinic.openingHours?.map(h => <span key={h.days}><Clock size={12} />{h.days} · {h.hours}</span>)}</div>}
       <div className="shell flex h-[72px] items-center justify-between gap-6">
         <Link to="/" className="inline-flex min-h-[44px] items-center shrink-0" aria-label={`${clinic.name} home`}>
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden min-[1200px]:block">
+        <nav aria-label="Main" className="hidden min-[1400px]:block">
           <ul className="flex items-center gap-1">
             {navItems.map((n) => {
               const active = isActive(path, n.to)
@@ -69,10 +77,10 @@ export default function SiteHeader() {
             })}
           </ul>
         </nav>
-        <div className="hidden min-[1200px]:block">
-          <WhatsAppCTA label="Book appointment" showIcon={false} />
+        <div className="hidden min-[1400px]:block">
+          {path === '/' ? <a href="#home-booking" className="btn btn-primary header-booking">Request appointment</a> : <WhatsAppCTA label="Book appointment" showIcon={false} />}
         </div>
-        <button ref={toggleRef} type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-ink hover:bg-pale min-[1200px]:hidden" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
+        <button ref={toggleRef} type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-ink hover:bg-pale min-[1400px]:hidden" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
           <Menu />
           <span className="sr-only">Open menu</span>
         </button>
@@ -80,7 +88,7 @@ export default function SiteHeader() {
 
       {/* Portal: the header's backdrop-filter would otherwise trap this fixed overlay inside the 72px header. */}
       {open && createPortal(
-        <div className="fixed inset-0 z-[65] min-[1200px]:hidden">
+        <div className="fixed inset-0 z-[65] min-[1400px]:hidden">
           <div className="absolute inset-0 bg-ink/30" onClick={() => setOpen(false)} aria-hidden />
           <div ref={drawerRef} id="mobile-nav" role="dialog" aria-modal="true" aria-label="Site menu" className="enter absolute right-0 top-0 flex h-full w-[min(88vw,380px)] flex-col bg-surface px-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-2xl">
             <div className="flex h-[72px] items-center justify-between">

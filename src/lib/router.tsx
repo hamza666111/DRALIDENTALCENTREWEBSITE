@@ -57,6 +57,8 @@ export type Route =
   | { name: 'reviews' }
   | { name: 'team' }
   | { name: 'about' }
+  | { name: 'international-clients' }
+  | { name: 'videos' }
   | { name: 'blog' }
   | { name: 'article'; slug: string }
   | { name: 'contact' }
@@ -69,7 +71,7 @@ export function matchRoute(path: string): Route {
   if (parts.length === 0) return { name: 'home' }
   const [a, b] = parts
   if (parts.length === 1) {
-    const simple = ['services', 'work', 'reviews', 'team', 'about', 'blog', 'contact', 'privacy', 'accessibility'] as const
+    const simple = ['services', 'work', 'reviews', 'team', 'about', 'international-clients', 'videos', 'blog', 'contact', 'privacy', 'accessibility'] as const
     const hit = simple.find((s) => s === a)
     return hit ? ({ name: hit } as Route) : { name: 'notFound' }
   }

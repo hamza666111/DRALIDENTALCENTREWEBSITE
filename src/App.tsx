@@ -4,7 +4,7 @@ import FloatingWhatsApp from './components/FloatingWhatsApp'
 import ChatWidget from './chat/ChatWidget'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
-import { getService } from './config/site'
+import { getService, pageLaunch } from './config/site'
 import { useSeo } from './lib/useSeo'
 import { matchRoute, RouterProvider, useRouter, type Route } from './lib/router'
 import Home from './pages/Home'
@@ -19,6 +19,8 @@ import Contact from './pages/Contact'
 import { Accessibility, Privacy } from './pages/Legal'
 import ServiceDetail from './pages/ServiceDetail'
 import Services from './pages/Services'
+import InternationalClients from './pages/InternationalClients'
+import Videos from './pages/Videos'
 
 function Page({ route }: { route: Route }) {
   switch (route.name) {
@@ -29,6 +31,8 @@ function Page({ route }: { route: Route }) {
     case 'reviews': return <Reviews />
     case 'team': return <Team />
     case 'about': return <About />
+    case 'international-clients': return pageLaunch.internationalClients ? <InternationalClients /> : <NotFound />
+    case 'videos': return pageLaunch.videos ? <Videos /> : <NotFound />
     case 'blog': return <Blog />
     case 'article': return <Article slug={route.slug} />
     case 'contact': return <Contact />

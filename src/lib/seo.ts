@@ -165,13 +165,14 @@ export function metaFor(route: Route, path: string): Meta {
   const homeCrumb = { name: 'Home', path: '/' }
   let m = pages[route.name] ?? pages.notFound
   let crumbs = m.crumb ? [homeCrumb, { name: m.crumb, path }] : []
-  let noindex = route.name === 'notFound'
+  const unfinished = route.name === 'international-clients' || route.name === 'videos'
+  let noindex = route.name === 'notFound' || unfinished
   let ogType: 'website' | 'article' = 'website'
   let ogImage = absolute(seo.socialImage || '/og-image.jpg')
   const jsonLd: object[] = []
 
   // Always include site-wide Organization / Dentist schema on all valid pages
-  if (route.name !== 'notFound') {
+  if (route.name !== 'notFound' && !unfinished) {
     jsonLd.push(getOrganizationLd())
   }
 

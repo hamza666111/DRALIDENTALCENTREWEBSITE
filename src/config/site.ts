@@ -976,6 +976,9 @@ export const articles: Article[] = [
 
 export const getArticle = (slug: string) => articles.find((a) => a.slug === slug)
 
+/** Enable each navigation entry only after its page has been completed and approved. */
+export const pageLaunch = { internationalClients: false, videos: false }
+
 export const navItems = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services/' },
@@ -983,6 +986,8 @@ export const navItems = [
   { label: 'Reviews', to: '/reviews/' },
   { label: 'Team', to: '/team/' },
   { label: 'About', to: '/about/' },
+  ...(pageLaunch.internationalClients ? [{ label: 'International Clients', to: '/international-clients/' }] : []),
+  ...(pageLaunch.videos ? [{ label: 'Videos', to: '/videos/' }] : []),
   { label: 'Blog', to: '/blog/' },
   { label: 'Contact', to: '/contact/' },
 ]

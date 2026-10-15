@@ -1,3 +1,4 @@
+import { useEffect, useRef, type ReactNode } from 'react'
 import { clinic, navItems, services } from '../config/site'
 import { Link } from '../lib/router'
 import { buildWhatsAppUrl } from '../lib/whatsapp'
@@ -7,11 +8,23 @@ import Logo from './Logo'
 
 const pending = <span className="text-[#8a9aa1]">To be confirmed</span>
 
+function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const sync = () => { if (ref.current) ref.current.open = mq.matches }
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  return <details ref={ref} className="footer-group" open><summary>{title}</summary>{children}</details>
+}
+
 export default function SiteFooter() {
   const address = [clinic.address, clinic.city, clinic.postcode].filter(Boolean).join(', ')
   const linkCls = 'inline-flex min-h-[36px] items-center text-[#c9d4d8] hover:text-white hover:underline'
   return (
-    <footer className="relative overflow-hidden bg-night text-[0.92rem] text-[#c9d4d8]">
+    <footer className="site-footer relative overflow-hidden bg-night text-[0.92rem] text-[#c9d4d8]">
       <ArchLine className="absolute -right-1/4 -top-10 h-72 w-[90%] opacity-20" stroke="#5f7d88" />
       <div className="shell relative pb-36 pt-16">
         <div className="grid-layout gap-y-10">
@@ -55,21 +68,21 @@ export default function SiteFooter() {
               <p className="mt-2 text-[0.75rem] text-white/60">@dr.alidentalcentre</p>
             </div>
           </div>
-          <nav aria-label="Treatments" className="col-span-2 md:col-span-2 lg:col-span-2">
-            <h2 className="mb-3 font-semibold text-white">Treatments</h2>
+          <FooterGroup title="Treatments"><nav aria-label="Treatments">
+
             <ul>
               {services.map((s) => <li key={s.slug}><Link className={linkCls} to={`/services/${s.slug}/`}>{s.name}</Link></li>)}
               <li><Link className={linkCls} to="/services/">All treatments and fees</Link></li>
             </ul>
-          </nav>
-          <nav aria-label="Clinic" className="col-span-2 md:col-span-2 lg:col-span-2">
-            <h2 className="mb-3 font-semibold text-white">Clinic</h2>
+          </nav></FooterGroup>
+          <FooterGroup title="Clinic"><nav aria-label="Clinic">
+
             <ul>
               {navItems.slice(2).map((n) => <li key={n.to}><Link className={linkCls} to={n.to}>{n.label}</Link></li>)}
             </ul>
-          </nav>
-          <div className="col-span-4 md:col-span-4 lg:col-span-5">
-            <h2 className="mb-3 font-semibold text-white">Visit us</h2>
+          </nav></FooterGroup>
+          <FooterGroup title="Visit us"><div>
+
             <ul className="space-y-3">
               <li className="flex gap-3">
                 <Pin size={18} className="mt-1 shrink-0 text-white/80" />
@@ -94,7 +107,7 @@ export default function SiteFooter() {
                 ) : <span>Opening hours: {pending}</span>}
               </li>
             </ul>
-          </div>
+          </div></FooterGroup>
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-[0.82rem] md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {clinic.name}. All rights reserved.</p>
