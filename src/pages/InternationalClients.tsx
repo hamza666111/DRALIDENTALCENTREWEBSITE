@@ -10,7 +10,7 @@ import { clocks, hoursInVisitorZone } from '../lib/openStatus'
 import { Check } from '../components/Icons'
 import { Link } from '../lib/router'
 import { formatFeeWithBasis } from '../lib/whatsapp'
-import { BookingBand } from './Home'
+import BookingBand from '../components/BookingBand'
 import './international.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -65,8 +65,11 @@ function TimeBridge() {
     const id = window.setInterval(() => setNow(new Date()), 30_000)
     return () => window.clearInterval(id)
   }, [])
+  // Clocks depend on the visitor, so pre-rendered HTML shows only the fixed text.
+  const live = typeof window !== 'undefined'
   const c = clocks(now)
-  const h = hoursInVisitorZone(now)
+  const h = live ? hoursInVisitorZone(now) : null
+  if (!live) return <div className="oc-time"><p className="oc-hours">Consultations are arranged in Pakistan time (PKT).</p></div>
   return (
     <div className="oc-time">
       <div className="oc-clocks">

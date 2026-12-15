@@ -107,7 +107,6 @@
 .home-form h2 { font-size: 2.2rem; }
 .home-form input, .home-form select { min-width: 0; max-width: 100%; }
 .home-form :is(input, select, button, a) { scroll-margin-block: 120px 110px; }
-.home-booking-visible aside[aria-label="WhatsApp quick contact"] { display: none; }
 .home-form .grid { grid-template-columns: minmax(0, 1fr); }
 .home-form .grid > div { grid-column: auto; }
 .home-form form > p, .home-form label { font-size: .85rem; }
@@ -123,32 +122,6 @@
 .home-final-cta p { max-width: 48ch; font-size: .95rem; margin-top: 10px; }
 .home-final-cta .home-actions { margin: 0; flex-shrink: 0; }
 
-/* Shared chrome: restrained proportions and room for navigation. */
-.site-header .shell, .site-footer .shell { max-width: 1360px; }
-.site-header .shell { gap: 16px; }
-.site-header nav a { padding-inline: 10px; font-size: .92rem; }
-@media (min-width: 1600px) { .site-header nav a { padding-inline: 13px; font-size: .98rem; } }
-.site-header .header-booking { font-size: .82rem; padding-inline: 16px; }
-.site-footer > .shell { padding-top: 48px; padding-bottom: 28px; }
-.site-footer .grid-layout { grid-template-columns: 1.2fr 1fr .7fr 1.5fr; gap: 30px; }
-.site-footer .grid-layout > * { grid-column: auto; min-width: 0; }
-.site-footer a { overflow-wrap: anywhere; }
-.site-footer a[title] { min-width: 44px; min-height: 44px; }
-.site-footer :is(a, summary):focus-visible { outline: 3px solid #9ce6ff; outline-offset: 3px; }
-.site-footer nav a { min-height: 30px; font-size: .8rem; }
-.site-footer .grid-layout > div:last-child { font-size: .84rem; }
-.footer-group summary { list-style: none; color: #fff; font-weight: 600; margin-bottom: 12px; }
-.footer-group summary::-webkit-details-marker { display: none; }
-.footer-group summary::after { content: '+'; float: right; display: none; }
-.footer-group[open] summary::after { content: '−'; }
-.home-mobile-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #006b91; padding-bottom: env(safe-area-inset-bottom); color: #fff; }
-.home-mobile-actions a { min-height: 70px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; font-size: .8rem; font-weight: 600; border-right: 1px solid #ffffff50; }
-.home-mobile-actions .mobile-whatsapp { background: #008f45; }
-.home-mobile-actions a:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
-@media (min-width: 1200px) {
-  .home-mobile-actions { display: none; }
-  .home-booking-visible button[aria-label="Open DADC assistant"] { display: none; }
-}
 @media (max-width: 1199px) {
   .home-shell { width: calc(100% - 48px); }
   .home-section { padding-block: 48px; }
@@ -164,7 +137,6 @@
   .home-steps li { display: flex; gap: 16px; }
   .home-steps li > span { flex-shrink: 0; margin: 0; }
   .home-final-cta > div { align-items: start; flex-direction: column; }
-  .site-footer .grid-layout { grid-template-columns: 1fr 1fr; }
   .home-page { padding-bottom: 0; }
 }
 @media (max-width: 767px) {
@@ -225,13 +197,6 @@
   .home-form form > p, .home-form label { font-size: .88rem; }
   .home-final-cta .home-actions { width: 100%; }
   .home-final-cta h2 { font-size: 2.3rem; }
-  .site-footer .grid-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .site-footer nav a { min-height: 44px; font-size: .9rem; }
-  .footer-group { border-bottom: 1px solid #ffffff20; padding-bottom: 10px; }
-  .footer-group summary { min-height: 44px; margin-bottom: 0; padding-block: 10px; cursor: pointer; }
-  .footer-group summary::after { display: inline; }
-  .site-footer .grid-layout > div:last-child { font-size: .9rem; }
-  .site-footer > .shell { padding-bottom: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-treatment-card { transition: none; }

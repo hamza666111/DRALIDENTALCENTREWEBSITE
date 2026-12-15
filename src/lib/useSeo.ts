@@ -48,7 +48,7 @@ export function useSeo(route: Route, path: string) {
 
     // Canonical Tag
     let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    if (url && !m.noindex) {
+    if (url && !m.noindex && !preview) {
       if (!link) {
         link = document.createElement('link')
         link.rel = 'canonical'

@@ -1,6 +1,7 @@
 import type { Clinician } from '../config/site'
 import { buildWhatsAppUrl, clinicianMessage } from '../lib/whatsapp'
 import { displayName } from './ClinicianProfile'
+import { portraitImage } from '../lib/images'
 import { ArrowRight, WhatsApp } from './Icons'
 
 /**
@@ -48,7 +49,7 @@ export default function TeamSpotlight({
         // Keyed so the inner sequence replays when moving from one dentist to the next.
         <div key={c.id} className="team-spotlight-inner">
           <figure className="team-spotlight-portrait">
-            {c.portrait && <img src={c.portrait.src} width={c.portrait.width} height={c.portrait.height} alt="" />}
+            {c.portrait && <img {...portraitImage(c.portrait.src, '300px')} width={c.portrait.width} height={c.portrait.height} alt="" />}
             <figcaption className="data">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</figcaption>
           </figure>
           <div className="team-spotlight-body">

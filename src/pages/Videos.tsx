@@ -3,7 +3,7 @@ import { Instagram } from '../components/Icons'
 import Reveal from '../components/Reveal'
 import VideoGallery from '../components/VideoGallery'
 import { clinic, galleryVideos, hasVideos, showPreviewNotices, type Video } from '../config/site'
-import { BookingBand } from './Home'
+import BookingBand from '../components/BookingBand'
 
 const filters: { id: Video['kind'] | 'all'; label: string }[] = [
   { id: 'all', label: 'All videos' },

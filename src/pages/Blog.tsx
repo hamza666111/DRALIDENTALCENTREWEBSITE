@@ -38,7 +38,7 @@ export default function Blog() {
           <div className="group arch-tl overflow-hidden bg-pale">
             <img
               src={images.clinicRoom2}
-              alt="Bright modern dental clinic setting for oral health education at DADC"
+              alt="Illustrative bright, modern dental clinic"
               width={1200}
               height={900}
               loading="lazy"

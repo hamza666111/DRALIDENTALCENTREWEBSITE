@@ -5,7 +5,7 @@ import WhatsAppCTA from '../components/WhatsAppCTA'
 import { getService, hasPublishedCases, hasReviews, integrations, resultCases, resultReviews, showPreviewNotices, type CaseStudy, type Review } from '../config/site'
 import { Link } from '../lib/router'
 import { bookingMessage } from '../lib/whatsapp'
-import { BookingBand } from './Home'
+import BookingBand from '../components/BookingBand'
 import './results.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -102,7 +102,7 @@ export default function Results() {
   const all = useMemo(() => order.flatMap((t) => raw.filter((c) => c.treatment === t)), [raw, order])
   const treatments = useMemo(() => order.map(getService).filter((s) => !!s), [order])
   const countFor = (slug: string) => all.filter((c) => c.treatment === slug).length
-  const initialT = new URLSearchParams(window.location.search).get('treatment')
+  const initialT = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('treatment')
   const [filter, setFilter] = useState<string>(initialT && all.some((c) => c.treatment === initialT) ? initialT : 'all')
   const list = filter === 'all' ? all : all.filter((c) => c.treatment === filter)
   const [index, setIndex] = useState(0)

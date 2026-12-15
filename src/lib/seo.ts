@@ -1,5 +1,5 @@
 import { servicesPageFaqs } from '../config/servicesPage'
-import { articleBodies, clinic, getService, hasResults, hasVideos, pricing, seo, services, showDrafts } from '../config/site'
+import { articleBodies, clinic, getService, hasPublishedArticles, hasResults, hasVideos, pricing, seo, services, showDrafts } from '../config/site'
 import { findVisibleArticle } from './articles'
 import { publishedClinicians } from './clinicians'
 import type { Route } from './router'
@@ -83,7 +83,7 @@ const pages: Record<string, { title: string; description: string; crumb?: string
   },
   team: {
     title: `Meet Our Qualified Dentists & Care Team | ${clinic.name}`,
-    description: 'Meet Dr. Ali Azhar (Founder), Dr. Maria Khan (Orthodontist), and Dr. Usman Tariq (Oral Surgery) at Dr Ali Dental Centre. Verified PMDC credentials and gentle care in Lahore.',
+    description: 'Meet Dr. Ali Azhar (Founder), Dr. Maria Khan (braces and clear aligners) and Dr. Usman Tariq (oral surgery) at Dr Ali Dental Centre. PMDC-registered dentists and gentle care in Lahore.',
     crumb: 'Team',
   },
   about: {
@@ -129,7 +129,7 @@ function getOrganizationLd(): object {
     name: `${clinic.name} Dental Clinic`,
     alternateName: clinic.name,
     url: base,
-    logo: absolute(clinic.logo.src || '/favicon.svg'),
+    logo: absolute('/brand/logo-512.png'),
     image: absolute(seo.socialImage || '/og-image.jpg'),
     description: seo.defaultDescription,
     priceRange: clinicPriceRange(),
@@ -184,7 +184,7 @@ export function metaFor(route: Route, path: string): Meta {
     m = pages.results
     crumbs = [homeCrumb, { name: pages.results.crumb!, path: '/results/' }]
   }
-  const empty = (isResults && !hasResults) || (route.name === 'videos' && !hasVideos)
+  const empty = (isResults && !hasResults) || (route.name === 'videos' && !hasVideos) || (route.name === 'blog' && !hasPublishedArticles)
   // /work/ and /reviews/ are older addresses: never indexed, the canonical page is /results/.
   const unfinished = empty || route.name === 'work' || route.name === 'reviews'
   // Empty pages render the not-found view in production, so match its title.
@@ -349,7 +349,7 @@ export function metaFor(route: Route, path: string): Meta {
           name: `${clinic.name} Dental Clinic`,
           logo: {
             '@type': 'ImageObject',
-            url: absolute('/favicon.svg'),
+            url: absolute('/brand/logo-512.png'),
           },
         },
       })
@@ -399,7 +399,7 @@ export function getSitemapEntries(): SitemapEntry[] {
   entries.push({ loc: absolute('/'), lastmod: today, changefreq: 'weekly', priority: '1.0' })
   entries.push({ loc: absolute('/services/'), lastmod: today, changefreq: 'weekly', priority: '0.9' })
   entries.push({ loc: absolute('/contact/'), lastmod: today, changefreq: 'monthly', priority: '0.8' })
-  entries.push({ loc: absolute('/blog/'), lastmod: today, changefreq: 'weekly', priority: '0.8' })
+  if (hasPublishedArticles) entries.push({ loc: absolute('/blog/'), lastmod: today, changefreq: 'weekly', priority: '0.8' })
   if (hasResults) entries.push({ loc: absolute('/results/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
   entries.push({ loc: absolute('/international-clients/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
   if (hasVideos) entries.push({ loc: absolute('/videos/'), lastmod: today, changefreq: 'weekly', priority: '0.6' })

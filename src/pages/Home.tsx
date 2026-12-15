@@ -21,7 +21,7 @@ import { cases, clinic, images, pricing, reviews, services, showPreviewNotices }
 import { Link } from "../lib/router"
 import { visibleArticles } from "../lib/articles"
 import { publishedClinicians } from "../lib/clinicians"
-import { srcSet } from "../lib/images"
+import { portraitImage, srcSet } from "../lib/images"
 import "./home.css"
 import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
 import { formatFee } from '../lib/whatsapp'
@@ -71,18 +71,6 @@ const featuredSlugs = [
   "teeth-whitening",
 ]
 const address = [clinic.address, clinic.city].filter(Boolean).join(", ")
-// Optimized copies of the existing portraits; new content still uses its supplied image.
-const portraitWidths: Record<string, number> = {
-  '/team/dr-ali-azhar.png': 365,
-  '/team/dr-maria-khan.png': 477,
-  '/team/dr-usman-tariq.png': 477,
-}
-function portraitSources(src: string) {
-  const width = portraitWidths[src]
-  if (!width) return { src }
-  const base = src.replace('/team/', '/team/home/').replace('.png', '')
-  return { src: `${base}-${width}.webp`, srcSet: `${base}-160.webp 160w, ${base}-${width}.webp ${width}w`, sizes: '(max-width: 767px) 72px, (max-width: 1199px) 30vw, 400px' }
-}
 const faqs = [
   { question: "Where is the clinic?", answer: address },
   {
@@ -320,7 +308,7 @@ export default function Home() {
                 <article key={c.id} className="home-team-card spotlight lift">
                   {c.portrait && (
                     <img
-                      {...portraitSources(c.portrait.src)}
+                      {...portraitImage(c.portrait.src, '(max-width: 767px) 72px, (max-width: 1199px) 30vw, 400px')}
                       alt={c.portraitAlt || c.name || ""}
                       width={c.portrait.width}
                       height={c.portrait.height}
@@ -617,20 +605,5 @@ export default function Home() {
         </div>
       </section>
     </div>
-  )
-}
-
-export function BookingBand({ title = 'Ready to take the next step?', treatment }: { title?: string; treatment?: string }) {
-  return (
-    <section className="relative overflow-hidden bg-brand text-white" aria-label="Book a visit">
-      <ArchLine className="absolute left-1/3 top-0 h-full w-[900px] opacity-30" stroke="#ffffff" />
-      <div className="shell relative flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between">
-        <h2 className="h2 max-w-[18ch]">{title}</h2>
-        <div className="max-w-md">
-          <p className="mb-5 text-white/85">Send us a message on WhatsApp to request a visit or ask a question. We’re here to help.</p>
-          <WhatsAppCTA variant="light" treatment={treatment} arrow />
-        </div>
-      </div>
-    </section>
   )
 }

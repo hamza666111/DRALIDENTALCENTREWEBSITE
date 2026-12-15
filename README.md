@@ -58,25 +58,21 @@ Everything editable is in this one file. Unknown values are `null` and render as
 ## SEO
 
 - Per-route title, description, Open Graph, canonical and JSON-LD: `src/lib/seo.ts` + `src/lib/useSeo.ts`.
-- `seo.domain` in `src/config/site.ts` is `null`, so **every page is noindex**, there are no canonical URLs and no sitemap is built. `public/robots.txt` has `Disallow: /`.
-- **Production switch** (do deliberately, only on the production deployment):
-  1. Set `seo.domain = 'https://your-verified-domain'` (no trailing slash) and optionally `seo.socialImage`.
-  The build then writes `dist/sitemap.xml` (static routes + confirmed, reviewed services + reviewed articles) and an indexable `robots.txt` pointing to it (plugin `dadcSitemap` in `vite.config.ts`).
+- **Going live:** set `VITE_SITE_URL` to the site's address (no trailing slash), for example `VITE_SITE_URL=https://www.your-domain.com` in a `.env.production` file or in the host's environment settings, then build. That one setting turns on indexing (`index, follow`), canonical links, the sitemap and an indexable `robots.txt`. Without it every page is `noindex` and no canonical links are written.
 - Draft articles are excluded from production builds (`showDrafts` is only true in dev). Unreviewed service pages and the 404 are always `noindex`. Blog search/filter state is not in the URL, so there are no crawlable filter variants.
 - Structured data: `Dentist` only when a verified address and domain exist; `BreadcrumbList` on inner pages; `Article` only for reviewed articles, with author/date/reviewer only when supplied. No review-star markup.
 
-### Limitation: client rendering
-This environment produces a client-rendered SPA. Crawlers that don't run JavaScript see only the `index.html` shell (with a `<noscript>` notice), and unknown URLs return HTTP 200 with the client-side 404 page. For production SEO, migrate to static generation:
-1. Move to a framework with static export (e.g. Vite + `vite-react-ssg`, or Next.js / Astro). Pages and `src/config` port over unchanged; replace `src/lib/router.tsx` with that framework's router, and swap `Link` imports.
-2. Pre-render every path from `sitemapPaths()` plus `/404`, writing `metaFor()` output into each page's `<head>`.
-3. Configure the host to serve `404.html` with status 404 for unknown paths, and redirect paths without a trailing slash to the slash version.
+### Pre-rendered HTML
+`pnpm build` runs `vite build` and then `scripts/prerender.mjs`, which renders every public page (from `paths()` in `src/entry-server.tsx`) to `dist/<page>/index.html` with that page's own title, description, robots, canonical, Open Graph tags and JSON-LD, plus `dist/404.html`. Search engines and AI crawlers that don't run JavaScript therefore see the full content. In the browser the app then takes over as before (entrance animations are skipped on that first view to avoid a flicker).
+- Configure the host to serve `404.html` for unknown paths and to redirect paths without a trailing slash to the slash version.
+- Results, Videos and the Blog are only pre-rendered (and linked) once they have real content.
 
 ## Performance
 
-- Only the home hero image is `fetchpriority="high"`; other images use `loading="lazy"` where below the fold. Aspect-ratio boxes reserve image space to limit layout shift.
-- Unsplash images use `auto=format` (AVIF/WebP), and the hero has a responsive `srcset` (`srcSet()` helper).
-- Fonts load via `<link>` with preconnect and `display=swap`, with Georgia/system fallbacks. The map iframe is lazy and only renders when `mapEmbedUrl` is set.
-- No animation or UI libraries. Targets: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 (**not yet measured on a real deployment**).
+- Each page's code is a separate download, fetched before navigating so there is no loading flash. The shared app code is about 80 KB compressed.
+- Fonts (Instrument Serif, Manrope, JetBrains Mono; Latin only) are self-hosted via `@fontsource`, with `font-display: swap`.
+- The header logo is a 3 KB WebP (`public/brand/`); the full artwork is kept in `brand-source/` and is not served. Team portraits use optimised WebP copies (`portraitImage()` in `src/lib/images.ts`).
+- Only the hero image is `fetchpriority="high"`; other images are lazy-loaded with reserved space to avoid layout shift. Unsplash images use `auto=format` and responsive `srcset`.
 
 ## DADC Assistant (chat interface)
 
@@ -93,13 +89,12 @@ Files: `src/chat/` — `ChatWidget` (mount, open/close, scroll lock, focus), `Ch
 ## Commands and deployment
 
 - Dev server: `pnpm dev`
-- Build: `pnpm build` → `dist/`.
+- Build: `pnpm build` → `dist/` (pre-rendered pages). `pnpm build:spa` builds without pre-rendering.
 - Preview: `pnpm preview`
-- The host must serve `index.html` for all routes.
+- Serve `404.html` for unknown routes.
 
 ## Before public launch
 
-1. Add the original logo and favicon.
 2. Fill in verified address, phone, WhatsApp, email, hours, map and directions.
 3. Confirm the currency, fees, inclusions and additional charges.
 4. Have a clinician review and sign off service and article copy, recording reviewer and date. Add references.
@@ -107,5 +102,5 @@ Files: `src/chat/` — `ChatWidget` (mount, open/close, scroll lock, focus), `Ch
 6. Replace concept photography with clinic photos.
 7. Have the owner complete the privacy policy and accessibility statement.
 8. Connect the form backend, or confirm the WhatsApp-only flow.
-9. Set the domain and switch on indexing, then migrate to static generation (see above).
+9. Set `VITE_SITE_URL` to switch on indexing (see SEO above).
 10. Run Lighthouse/axe and real-device checks (iOS Safari keyboard, safe areas, 200% zoom).

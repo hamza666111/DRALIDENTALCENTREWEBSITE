@@ -5,28 +5,40 @@ export const normalize = (p: string) => (p.endsWith('/') ? p : `${p}/`)
 
 const Ctx = createContext<{ path: string; navigate: (to: string) => void }>({ path: '/', navigate: () => {} })
 
-export function RouterProvider({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(() => normalize(window.location.pathname))
+export function RouterProvider({ children, prepare, initialPath }: { children: ReactNode; prepare?: (path: string) => Promise<unknown>; initialPath?: string }) {
+  const [path, setPath] = useState(() => normalize(initialPath ?? window.location.pathname))
 
   useEffect(() => {
-    const onPop = () => setPath(normalize(window.location.pathname))
+    const onPop = async () => {
+      const p = normalize(window.location.pathname)
+      await prepare?.(p).catch(() => undefined)
+      setPath(p)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [])
+  }, [prepare])
 
-  const navigate = useCallback((to: string) => {
+  const navigate = useCallback(async (to: string) => {
     const [p, hash] = to.split('#')
+    const next = normalize(p || '/')
+    // Fetch the next page's code first, so the change is instant once it happens.
+    await prepare?.(next).catch(() => undefined)
     const go = () => {
+      // After the first navigation, page entrance animations play as normal again.
+      document.documentElement.removeAttribute('data-prerendered')
       window.history.pushState({}, '', to)
-      flushSync(() => setPath(normalize(p || '/')))
+      flushSync(() => setPath(next))
       if (hash) document.getElementById(hash)?.scrollIntoView()
       else window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
     // Crossfade between pages where the browser supports it, unless motion is reduced.
     if (typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(go)
+      const t = document.startViewTransition(go)
+      // A newer navigation can skip this transition; that's expected, not an error.
+      t.ready.catch(() => undefined)
+      t.finished.catch(() => undefined)
     } else go()
-  }, [])
+  }, [prepare])
 
   return <Ctx.Provider value={{ path, navigate }}>{children}</Ctx.Provider>
 }

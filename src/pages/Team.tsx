@@ -8,6 +8,7 @@ import { images } from '../config/site'
 import { visibleClinicians } from '../lib/clinicians'
 import './team.css'
 import { useMediaQuery } from '../lib/useMediaQuery'
+import { portraitImage } from '../lib/images'
 
 export default function Team() {
   const team = visibleClinicians()
@@ -111,7 +112,7 @@ export default function Team() {
                             <span className="relative h-16 w-16 sm:h-[68px] sm:w-[68px] shrink-0 overflow-hidden rounded-[14px] bg-[#e4ebee] ring-2 ring-line/80 transition-all duration-300 group-hover:ring-action/40">
                               {c.portrait ? (
                                 <img
-                                  src={c.portrait.src}
+                                  {...portraitImage(c.portrait.src, '68px')}
                                   alt={c.portraitAlt ?? `${displayName(c, i)} profile thumbnail`}
                                   width={68}
                                   height={68}
@@ -176,7 +177,7 @@ export default function Team() {
         body="Tell us what you need, and our team can help you arrange the right appointment."
         ctaLabel="Ask the clinic on WhatsApp"
         image={images.waiting}
-        imageAlt="Calm patient reception area at DADC Dental Clinic"
+        imageAlt="Illustrative calm patient reception area"
         imageWidth={1000}
         imageHeight={750}
       />

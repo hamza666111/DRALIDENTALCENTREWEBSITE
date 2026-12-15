@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
@@ -8,6 +8,9 @@ import { generateSitemapXml, getBaseUrl } from './src/lib/seo'
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
+  // Make VITE_SITE_URL from .env files visible to the sitemap/robots generator below.
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  if (env.VITE_SITE_URL && !process.env.VITE_SITE_URL) process.env.VITE_SITE_URL = env.VITE_SITE_URL
   const emitSourcemaps = mode === 'development'
 
   return {

@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { images, services, showPreviewNotices } from '../config/site'
 import { formatFee } from '../lib/whatsapp'
+import { portraitImage } from '../lib/images'
 import { visibleArticles } from '../lib/articles'
 import { visibleClinicians } from '../lib/clinicians'
 import { displayName, PortraitPlaceholder } from '../components/ClinicianProfile'
@@ -33,7 +34,7 @@ export default function About() {
             <div className="arch-tl overflow-hidden bg-pale">
               <img
                 src={images.clinicRoom}
-                alt="A bright, modern dental operatory at Dr Ali Dental Centre"
+                alt="Illustrative bright, modern dental treatment room"
                 width={1600}
                 height={1200}
                 loading="lazy"
@@ -64,7 +65,7 @@ export default function About() {
           <Reveal className="group col-span-4 overflow-hidden rounded-[12px] md:col-span-4 lg:col-span-3 lg:col-start-7">
             <img
               src={images.waiting}
-              alt="Calm, unhurried patient waiting lounge at DADC Dental Clinic"
+              alt="Illustrative calm patient waiting lounge"
               width={1000}
               height={1333}
               loading="lazy"
@@ -140,10 +141,10 @@ export default function About() {
                     <div className="arch-top relative aspect-[4/5] overflow-hidden bg-pale">
                       {c.portrait ? (
                         <img
-                          src={c.portrait.src}
+                          {...portraitImage(c.portrait.src, '(min-width: 1024px) 22vw, 45vw')}
                           width={c.portrait.width}
                           height={c.portrait.height}
-                          alt={c.portraitAlt ?? `${displayName(c, i)} - ${c.role || 'Dentist'} at DADC Dental Clinic`}
+                          alt={c.portraitAlt ?? `${displayName(c, i)} - ${c.role || 'Dentist'} at Dr Ali Dental Centre`}
                           loading="lazy"
                           className="zoom-img h-full w-full object-cover"
                         />
@@ -171,7 +172,7 @@ export default function About() {
               <div key={i} className={`group overflow-hidden rounded-[12px] bg-pale ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
                 <img
                   src={src}
-                  alt={`DADC Dental Clinic facilities and patient comfort environment view ${i + 1}`}
+                  alt={`Illustrative modern dental clinic interior, view ${i + 1}`}
                   width={800}
                   height={600}
                   loading="lazy"
@@ -201,7 +202,7 @@ export default function About() {
         title="Ready for a healthier, brighter smile?"
         body="Get in touch on WhatsApp for a friendly, no-obligation chat."
         image={images.waiting}
-        imageAlt="Calm patient reception area at DADC Dental Clinic"
+        imageAlt="Illustrative calm patient reception area"
         imageWidth={1000}
         imageHeight={750}
       />

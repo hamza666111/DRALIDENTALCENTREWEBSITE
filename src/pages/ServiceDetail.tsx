@@ -16,7 +16,7 @@ import { Link } from '../lib/router'
 import { findVisibleArticle } from '../lib/articles'
 import { cliniciansForService } from '../lib/clinicians'
 import { formatFee, formatFeeWithBasis, formatPrice } from '../lib/whatsapp'
-import { BookingBand } from './Home'
+import BookingBand from '../components/BookingBand'
 import NotFound from './NotFound'
 
 /** Lower-case a treatment name for use mid-sentence, keeping acronyms such as RCT. */
@@ -191,7 +191,7 @@ export default function ServiceDetail({ slug }: { slug: string }) {
                   <div className="arch-tl overflow-hidden">
                     <img
                       src={s.image}
-                      alt={s.imageAlt || `Clinical treatment operatory and technology for ${s.name} at DADC`}
+                      alt={s.imageAlt || `Illustrative dental treatment room for ${s.name}`}
                       width={s.imageWidth || 1200}
                       height={s.imageHeight || 900}
                       loading="lazy"

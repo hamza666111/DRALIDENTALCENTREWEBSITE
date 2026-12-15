@@ -23,13 +23,13 @@ export default function Contact() {
         eyebrow="Contact"
         title="Let’s plan your visit."
         intro="We’re here to help you take the next step towards a healthier, brighter smile."
-        directAnswer="Contact DADC Dental Clinic to inquire about procedures, transparent treatment estimates, or to schedule a priority consultation. Reach our dental care team directly via WhatsApp or telephone for friendly, unhurried guidance."
+        directAnswer="Contact Dr Ali Dental Centre to ask about treatments and fees or to book a consultation. Reach our dental team directly on WhatsApp or by phone for friendly, unhurried guidance."
         actions={<><WhatsAppCTA className="!min-h-[56px] !px-7 !text-base" arrow />{call}</>}
         media={
           <div className="group arch-tl overflow-hidden bg-pale">
             <img
               src={images.waiting}
-              alt="Calm reception and consultation area at DADC Dental Clinic"
+              alt="Illustrative calm reception and consultation area"
               width={1000}
               height={750}
               loading="lazy"
@@ -120,7 +120,7 @@ export default function Contact() {
           <div className="group overflow-hidden rounded-[12px]">
             <img
               src={images.clinicRoom2}
-              alt="Modern clinical treatment room and dental equipment at DADC"
+              alt="Illustrative modern dental treatment room"
               width={1200}
               height={900}
               loading="lazy"

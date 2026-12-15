@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { getService, type Clinician } from '../config/site'
 import { Link } from '../lib/router'
 import { useReveal } from '../lib/useReveal'
+import { portraitImage } from '../lib/images'
 import { clinicianMessage } from '../lib/whatsapp'
 import ArchLine from './ArchLine'
 import { ArrowRight, Check, Clock, Leaf, Tooth } from './Icons'
@@ -64,13 +65,12 @@ export default function ClinicianProfile({ c, index, priority }: { c: Clinician;
           <div className="group arch-top relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-pale to-[#d6eaf1]">
             {c.portrait ? (
               <img
-                src={c.portrait.src}
+                {...portraitImage(c.portrait.src, '(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 360px')}
                 width={c.portrait.width}
                 height={c.portrait.height}
                 alt={c.portraitAlt ?? `Portrait of ${name}`}
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
-                sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 360px"
                 className="zoom-img h-full w-full object-cover"
               />
             ) : (

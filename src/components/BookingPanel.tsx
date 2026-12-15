@@ -21,7 +21,7 @@ export default function BookingPanel({ eyebrow = 'Book your visit', title, body,
             <div className="group relative min-h-[240px] overflow-hidden md:min-h-0">
               <img
                 src={image}
-                alt={imageAlt || 'DADC Dental Clinic consultation environment'}
+                alt={imageAlt || 'Illustrative dental consultation room'}
                 width={imageWidth || 1200}
                 height={imageHeight || 800}
                 loading="lazy"

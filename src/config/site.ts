@@ -43,7 +43,16 @@ export const seo = {
    * Configurable production base URL without trailing slash.
    * Priority: import.meta.env.VITE_SITE_URL -> seo.domain -> fallback placeholder.
    */
-  domain: ((typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SITE_URL) || null) as string | null,
+  /*
+   * The live site's address, e.g. https://www.dralidentalcentre.com, set as VITE_SITE_URL in
+   * .env.production or the host's environment settings. Until it is set, every page is marked
+   * noindex and no canonical links are written. Read lazily so the build tools see it too.
+   */
+  get domain(): string | null {
+    const fromVite = typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_SITE_URL : undefined
+    const fromNode = typeof process !== 'undefined' ? process.env?.VITE_SITE_URL : undefined
+    return (fromVite || fromNode || null) as string | null
+  },
   /** Safe placeholder fallback so canonicals, Open Graph, sitemaps, and schemas work out of the box */
   defaultBaseUrl: 'https://example.com',
   defaultDescription: 'Dr Ali Dental Centre provides modern dentistry with gentle care in Lahore. Explore scaling, implants, aligners, RCT, transparent fees, and book on WhatsApp.',
@@ -57,7 +66,8 @@ export const clinic: ClinicConfig = {
   name: 'Dr Ali Dental Centre',
   tagline: 'Modern Dentistry With Gentle Care.',
   logo: {
-    src: '/dadc-logo.svg',
+    // Small rendering for the header; the full-size artwork is in brand-source/dadc-logo.svg.
+    src: '/brand/logo-96.webp',
     alt: 'Dr Ali Dental Centre logo',
     width: 48,
     height: 48,
@@ -620,7 +630,7 @@ export const services: Service[] = [
     geoDirectAnswer: 'Removable dentures at Dr Ali Dental Centre are custom-fabricated prosthetic appliances replacing multiple or all missing teeth. Tailored to the unique contours of your mouth, modern acrylic and flexible dentures provide dependable chewing function, facial volume support, and a natural, radiant smile.',
     procedureType: 'NoninvasiveProcedure',
     image: images.waiting,
-    imageAlt: 'Comfortable consultation environment for denture fittings at Dr Ali Dental Centre',
+    imageAlt: 'Illustrative comfortable consultation room',
     imageWidth: 1000,
     imageHeight: 750,
     lastmod: '2026-04-01',
@@ -1209,7 +1219,7 @@ export const articles: Article[] = [
     category: 'Dental visits',
     excerpt: 'A step-by-step guide to a first appointment, how to prepare and questions worth asking.',
     image: images.clinicRoom2,
-    imageAlt: 'Empty, brightly illuminated dental treatment operatory at DADC clinic',
+    imageAlt: 'Illustrative brightly lit dental treatment room',
     imageWidth: 1200,
     imageHeight: 900,
     status: 'draft',
@@ -1226,7 +1236,7 @@ export const articles: Article[] = [
     category: 'Costs',
     excerpt: 'What is usually included in a dental estimate, and how to ask about the details.',
     image: images.waiting,
-    imageAlt: 'Calm and comfortable patient reception area at DADC dental clinic',
+    imageAlt: 'Illustrative calm patient reception area',
     imageWidth: 1000,
     imageHeight: 750,
     status: 'draft',
@@ -1292,6 +1302,8 @@ export const galleryVideos = (): Video[] => (hasVideos ? publishedVideos : showP
 
 /** Development build (local preview). Same test as showPreviewNotices, which is declared further down. */
 const isDevPreview = import.meta.env?.DEV === true
+/** The Blog goes live (menu, sitemap) once at least one article has been clinically reviewed. */
+export const hasPublishedArticles = articles.some((a) => a.status === 'reviewed')
 
 export const navItems = [
   { label: 'Home', to: '/' },
@@ -1303,7 +1315,7 @@ export const navItems = [
   { label: 'Team', to: '/team/' },
   { label: 'About', to: '/about/' },
   ...(hasVideos || isDevPreview ? [{ label: 'Videos', to: '/videos/' }] : []),
-  { label: 'Blog', to: '/blog/' },
+  ...(hasPublishedArticles || isDevPreview ? [{ label: 'Blog', to: '/blog/' }] : []),
   { label: 'Contact', to: '/contact/' },
 ]
 
