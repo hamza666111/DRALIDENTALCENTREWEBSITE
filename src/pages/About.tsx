@@ -5,6 +5,7 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { images, services, showPreviewNotices } from '../config/site'
+import { formatFee } from '../lib/whatsapp'
 import { visibleArticles } from '../lib/articles'
 import { visibleClinicians } from '../lib/clinicians'
 import { displayName, PortraitPlaceholder } from '../components/ClinicianProfile'
@@ -23,7 +24,7 @@ export default function About() {
     <>
       <PageIntro
         eyebrow="A modern dental clinic"
-        title={<>Precise dentistry. <span className="text-brand">Personal care.</span></>}
+        title={<>Precise dentistry. <em className="gradient-text">Personal care.</em></>}
         intro="Gentle, considered dental care for healthier smiles and brighter days."
         directAnswer="Dr Ali Dental Centre is dedicated to compassionate, relationship-driven oral health care. Founded by Dr. Ali Azhar, our experienced clinicians deliver personalized treatments with clear communication, modern technology, and unhurried appointments."
         actions={<WhatsAppCTA arrow />}
@@ -36,8 +37,11 @@ export default function About() {
                 width={1600}
                 height={1200}
                 loading="lazy"
-                className="zoom-img aspect-[4/3] w-full object-cover"
+                className="zoom-img hero-img-in aspect-[4/3] w-full object-cover"
               />
+            </div>
+            <div className="glass absolute bottom-3 left-3 flex items-center gap-2 rounded-[10px] border border-white/70 px-3 py-1.5 text-[0.8rem] font-semibold text-ink shadow-[0_10px_30px_-16px_rgba(10,34,48,0.45)]" aria-hidden>
+              <span className="data text-action">Est. 2023</span> · Lahore
             </div>
             {showPreviewNotices && (
               <figcaption className="absolute bottom-3 right-3 rounded-[6px] bg-surface/90 px-2.5 py-1 text-[0.75rem] font-medium text-muted">
@@ -78,11 +82,11 @@ export default function About() {
         <div className="shell">
           <p className="eyebrow mb-4">Our principles</p>
           <h2 id="principles-title" className="sr-only">Our principles</h2>
-          <Reveal as="ol" className="grid gap-12 md:grid-cols-3 md:gap-8">
+          <Reveal as="ol" bare className="stagger grid gap-12 md:grid-cols-3 md:gap-8">
             {chapters.map(({ icon: Icon, title, body }, i) => (
-              <li key={title} className="relative pt-4">
+              <li key={title} className="principle relative pt-4">
                 <svg aria-hidden viewBox="0 0 300 80" className="absolute left-0 top-0 h-16 w-full" fill="none" preserveAspectRatio="none"><path d="M2 78C60 10 240 10 298 78" stroke="#D6E0E3" vectorEffect="non-scaling-stroke" /></svg>
-                <span className="font-serif text-6xl leading-none text-brand/50">{String(i + 1).padStart(2, '0')}</span>
+                <span className="principle-num font-serif text-6xl leading-none">{String(i + 1).padStart(2, '0')}</span>
                 <Icon size={26} className="mt-6 text-brand" />
                 <h3 className="h2 mt-3 text-ink">{title}</h3>
                 <p className="mt-3 max-w-[32ch] text-muted">{body}</p>
@@ -95,10 +99,24 @@ export default function About() {
       <section className="py-16 md:py-24" aria-labelledby="care-title">
         <div className="shell">
           <Reveal><SectionHeading eyebrow="Our services" id="care-title" title="Dental care for every smile." aside={<Link to="/services/" className="text-link">View all treatments and fees <ArrowRight size={16} /></Link>} /></Reveal>
-          <Reveal as="ul" className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line md:grid-cols-3 lg:grid-cols-6">
+          <Reveal as="ul" className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line lg:grid-cols-7">
             {services.map((s) => (
-              <li key={s.slug}><Link to={`/services/${s.slug}/`} className="flex h-full min-h-[120px] flex-col justify-between gap-4 bg-surface p-5 transition-colors hover:bg-pale focus-visible:bg-pale"><Tooth size={24} className="text-brand" /><span className="font-semibold text-ink">{s.name}</span></Link></li>
+              <li key={s.slug}>
+                <Link to={`/services/${s.slug}/`} className="about-service group spotlight flex h-full min-h-[140px] flex-col justify-between gap-4 bg-surface p-5 transition-colors hover:bg-[#f6fbfd] focus-visible:bg-pale">
+                  <span className="flex items-start justify-between"><Tooth size={24} className="text-brand transition-transform duration-300 group-hover:-translate-y-1" /><ArrowRight size={16} className="arrow-move text-action opacity-0 transition-opacity group-hover:opacity-100" /></span>
+                  <span>
+                    <span className="block font-semibold text-ink">{s.name}</span>
+                    {s.fee.amount !== null && <span className="data mt-1 block text-[0.75rem] text-muted">{formatFee(s.fee)}</span>}
+                  </span>
+                </Link>
+              </li>
             ))}
+            <li>
+              <Link to="/services/" className="group flex h-full min-h-[140px] flex-col justify-between gap-4 bg-pale p-5 transition-colors hover:bg-[#dcf0f7]">
+                <ArrowRight size={22} className="arrow-move text-action" />
+                <span className="font-semibold text-action">All treatments and fees</span>
+              </Link>
+            </li>
           </Reveal>
         </div>
       </section>
@@ -115,9 +133,9 @@ export default function About() {
             />
           </Reveal>
           {team.length > 0 ? (
-            <ul className="mt-12 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+            <Reveal as="ul" bare className="stagger mt-12 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
               {team.slice(0, 4).map((c, i) => (
-                <Reveal as="li" key={c.id}>
+                <li key={c.id}>
                   <Link to={`/team/#${c.slug}`} className="group block">
                     <div className="arch-top relative aspect-[4/5] overflow-hidden bg-pale">
                       {c.portrait ? (
@@ -136,9 +154,9 @@ export default function About() {
                     <span className="mt-4 block font-semibold text-ink group-hover:text-action">{displayName(c, i)}</span>
                     {c.role && <span className="block text-sm text-muted">{c.role}</span>}
                   </Link>
-                </Reveal>
+                </li>
               ))}
-            </ul>
+            </Reveal>
           ) : (
             <p className="mt-10 text-muted">Team profiles will be added once they have been approved.</p>
           )}
@@ -148,7 +166,7 @@ export default function About() {
       <section className="py-16 md:py-24" aria-labelledby="space-title">
         <div className="shell">
           <Reveal><SectionHeading eyebrow="Our clinic" id="space-title" title="A calm, modern space for your comfort." intro={showPreviewNotices ? 'Photographs of the clinic will replace these concept images once supplied.' : undefined} /></Reveal>
-          <Reveal className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Reveal bare className="stagger mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[images.clinicRoom, images.waiting, images.clinicRoom2, images.clinicRoom].map((src, i) => (
               <div key={i} className={`group overflow-hidden rounded-[12px] bg-pale ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
                 <img

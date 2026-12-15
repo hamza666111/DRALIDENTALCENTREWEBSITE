@@ -42,7 +42,7 @@ export default function Blog() {
               width={1200}
               height={900}
               loading="lazy"
-              className="zoom-img aspect-[4/3] w-full object-cover"
+              className="zoom-img hero-img-in aspect-[4/3] w-full object-cover"
             />
           </div>
         }
@@ -54,16 +54,16 @@ export default function Blog() {
           <div className="flex flex-col gap-4 border-b border-line pb-6 lg:flex-row lg:items-center lg:justify-between">
             <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
               {cats.map((c) => (
-                <button key={c} type="button" aria-pressed={cat === c} onClick={() => { setCat(c); setPage(1) }} className={`min-h-[44px] rounded-[8px] border px-4 text-[0.9rem] font-semibold transition-colors duration-150 active:scale-[0.98] ${cat === c ? 'border-action bg-action text-white' : 'border-line bg-surface text-ink hover:border-action hover:text-action'}`}>{c}</button>
+                <button key={c} type="button" aria-pressed={cat === c} onClick={() => { setCat(c); setPage(1) }} className={`filter-pill min-h-[44px] rounded-full border px-5 text-[0.9rem] font-semibold transition-[background-color,border-color,color,box-shadow] duration-200 active:scale-[0.98] ${cat === c ? 'border-transparent bg-gradient-to-r from-[#0b93c2] to-action text-white shadow-[0_8px_20px_-12px_rgba(0,107,145,0.8)]' : 'border-line bg-surface text-ink hover:border-[#9fd4e7] hover:text-action'}`}>{c}</button>
               ))}
             </div>
             <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center gap-2">
               <label htmlFor="article-search" className="sr-only">Search articles</label>
-              <input id="article-search" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} placeholder="Search articles" className="min-h-[44px] w-full rounded-[8px] border border-line bg-surface px-4 text-[0.95rem] lg:w-72" />
+              <input id="article-search" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} placeholder="Search articles" className="search-input min-h-[44px] w-full rounded-full border border-line bg-surface px-5 text-[0.95rem] lg:w-72" />
               {filtered && <button type="button" onClick={reset} className="text-link shrink-0">Reset</button>}
             </form>
           </div>
-          <p className="mt-4 text-sm text-muted" aria-live="polite">{results.length} {results.length === 1 ? 'article' : 'articles'}{filtered ? ' match your filters' : ''}</p>
+          <p className="data mt-4 text-[0.8rem] text-muted" aria-live="polite">{results.length} {results.length === 1 ? 'article' : 'articles'}{filtered ? ' match your filters' : ''}</p>
 
           {all.length === 0 ? (
             <p className="mt-10 rounded-[12px] border border-dashed border-[#b8cbd1] bg-surface p-8 text-muted">No articles have been published yet. Clinically reviewed articles will appear here.</p>
@@ -76,7 +76,7 @@ export default function Blog() {
           ) : (
             <>
               {featured && (
-                <Reveal as="article" className="group relative mt-10 grid overflow-hidden rounded-[12px] border border-line bg-surface md:grid-cols-2">
+                <Reveal as="article" className="group spotlight lift relative mt-10 grid overflow-hidden rounded-[16px] border border-line bg-surface md:grid-cols-2">
                   <div className="overflow-hidden">
                     <img
                       src={featured.image}
@@ -90,7 +90,7 @@ export default function Blog() {
                   <div className="flex flex-col justify-center p-6 md:p-10">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                       <span className="eyebrow !text-[0.8rem]">{featured.status === 'draft' ? 'Draft topic' : 'Featured'} · {featured.category}</span>
-                      {featured.readingTimeMinutes && <span>· {featured.readingTimeMinutes} min read</span>}
+                      {featured.readingTimeMinutes && <span className="data">· {featured.readingTimeMinutes} min read</span>}
                     </div>
                     <h3 className="h2 mt-3 text-ink"><Link to={`/blog/${featured.slug}/`} className="after:absolute after:inset-0 group-hover:text-action">{featured.title}</Link></h3>
                     <p className="mt-4 text-muted">{featured.excerpt}</p>
@@ -102,11 +102,11 @@ export default function Blog() {
                   </div>
                 </Reveal>
               )}
-              <Reveal className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">{grid.map((a) => <ArticleCard key={a.slug} article={a} />)}</Reveal>
+              <Reveal bare className="stagger mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">{grid.map((a) => <ArticleCard key={a.slug} article={a} />)}</Reveal>
               {pages > 1 && (
                 <nav aria-label="Article pages" className="mt-12 flex justify-center gap-2">
                   {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                    <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => { setPage(n); window.scrollTo({ top: 0 }) }} className={`h-11 w-11 rounded-full text-sm font-semibold ${n === page ? 'bg-action text-white' : 'border border-line bg-surface hover:bg-pale'}`}><span className="sr-only">Page </span>{n}</button>
+                    <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => { setPage(n); window.scrollTo({ top: 0 }) }} className={`data h-11 w-11 rounded-full text-sm ${n === page ? 'bg-action text-white' : 'border border-line bg-surface hover:bg-pale'}`}><span className="sr-only">Page </span>{n}</button>
                   ))}
                 </nav>
               )}

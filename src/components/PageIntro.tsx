@@ -15,6 +15,7 @@ interface Props {
 export default function PageIntro({ eyebrow, title, intro, directAnswer, actions, media, breadcrumbs }: Props) {
   return (
     <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-surface to-canvas">
+      <div className="aurora" aria-hidden />
       <ArchLine className="absolute -left-1/4 top-6 h-[420px] w-[150%] opacity-70" />
       <div className="shell relative">
         {breadcrumbs && <div className="pt-4">{breadcrumbs}</div>}

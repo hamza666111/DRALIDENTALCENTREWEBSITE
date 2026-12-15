@@ -136,3 +136,39 @@
   .hero-img-in { animation: none; }
   .myth-text { transition: none; }
 }
+
+/* ── Shared inner-page details ───────────────────────────────────────── */
+
+/* "In short" summary label in mono, like the other data labels. */
+[data-geo-answer='true'] > div:first-child { font-family: var(--font-mono); font-weight: 500; letter-spacing: .12em; }
+[data-geo-answer='true'] > div:first-child > span { box-shadow: 0 0 0 4px rgba(18, 168, 214, .15); }
+
+/* Cyan italic highlight in headlines. */
+.gradient-text { font-style: italic; background: linear-gradient(100deg, #0a8fbf, #12a8d6 45%, #006b91); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+
+/* About: principle numbers fill with colour on hover. */
+.principle-num { color: transparent; -webkit-text-stroke: 1px rgba(7, 136, 184, .55); transition: color var(--t3) var(--ease); }
+.principle:hover .principle-num { color: rgba(7, 136, 184, .5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .principle-num { transition: none; }
+}
+
+/* ── Journal ─────────────────────────────────────────────────────────── */
+.article-card-title { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 1px; transition: background-size var(--t3) var(--ease), color var(--t1) ease; }
+.article-card:hover .article-card-title { background-size: 100% 1px; }
+.search-input { transition: border-color var(--t2) ease, box-shadow var(--t2) ease; }
+.search-input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(18, 168, 214, .15); }
+
+/* Article contents: the section being read is marked. */
+.toc-link { position: relative; color: var(--color-muted); transition: color var(--t1) ease, padding-left var(--t2) var(--ease); }
+.toc-link > span { color: var(--color-brand); opacity: .6; }
+.toc-link:hover { color: var(--color-action); }
+.toc-link[aria-current='location'] { color: var(--color-ink); padding-left: 10px; }
+.toc-link[aria-current='location']::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; background: linear-gradient(var(--color-accent), var(--color-action)); }
+
+/* ── Contact & forms ─────────────────────────────────────────────────── */
+.appointment-form::before, .contact-panel::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--color-accent), var(--color-glow), var(--color-action)); }
+.contact-panel { background: linear-gradient(135deg, #f2fafd, var(--color-pale)); }
+.legal-section { padding-top: 28px; border-top: 1px solid var(--color-line); }
+.legal-section:first-child { padding-top: 0; border-top: 0; }

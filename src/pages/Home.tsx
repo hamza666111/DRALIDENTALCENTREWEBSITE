@@ -14,6 +14,8 @@ import {
   Pin,
   Tooth,
 } from "../components/Icons"
+import OpenStatus from "../components/OpenStatus"
+import Reveal from "../components/Reveal"
 import WhatsAppCTA from "../components/WhatsAppCTA"
 import { cases, clinic, images, pricing, reviews, services, showPreviewNotices } from "../config/site"
 import { Link } from "../lib/router"
@@ -22,6 +24,12 @@ import { publishedClinicians } from "../lib/clinicians"
 import { srcSet } from "../lib/images"
 import "./home.css"
 import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
+import { formatFee } from '../lib/whatsapp'
+
+/** "01 ── Our treatments" */
+const Index = ({ n, children }: { n: string; children: string }) => (
+  <p className="section-index"><span>{n}</span>{children}</p>
+)
 
 const reassurance = [
   {
@@ -131,30 +139,35 @@ export default function Home() {
   return (
     <div className="home-page">
       <section className="home-hero" aria-labelledby="hero-title">
+        <div className="aurora" aria-hidden />
         <div className="home-shell home-hero-grid">
           <div className="home-hero-copy">
-            <h1 id="hero-title">
+            <h1 id="hero-title" className="enter">
               <span className="home-h1-context">Dental care in Lahore</span>Feel
               at ease.
               <br />
-              Smile with confidence.
+              Smile with <em>confidence.</em>
             </h1>
-            <p className="home-lead">
+            <p className="home-lead enter enter-2">
               Tell us what you need. We’ll help you understand your options and
               plan your next visit.
             </p>
-            <div className="home-actions">
+            <div className="home-actions enter enter-3">
               <a href="#home-booking" className="btn btn-primary">
                 Request an appointment <ArrowRight size={18} />
               </a>
               <WhatsAppCTA variant="secondary" label="Chat on WhatsApp" />
             </div>
-            <Link to="/services/" className="text-link home-explore">
-              Explore treatments <ArrowRight size={16} />
-            </Link>
+            <div className="home-hero-meta enter enter-4">
+              <Link to="/services/" className="text-link home-explore">
+                Explore treatments <ArrowRight size={16} />
+              </Link>
+              <OpenStatus />
+            </div>
           </div>
           <figure className="home-hero-media">
             <img
+              className="hero-img-in"
               src={images.clinicRoom}
               srcSet={srcSet(images.clinicRoom)}
               sizes="(min-width: 1200px) 620px, (min-width: 768px) 50vw, 100vw"
@@ -168,6 +181,11 @@ export default function Home() {
                 Concept imagery — to be replaced with clinic photography
               </figcaption>
             )}
+            <div className="home-hero-chip glass" aria-hidden>
+              <span className="data">{String(services.length).padStart(2, "0")}</span> treatments
+              <span className="home-hero-chip-sep" />
+              <span className="data">Est. 2023</span>
+            </div>
           </figure>
         </div>
       </section>
@@ -190,10 +208,11 @@ export default function Home() {
                   <p key={h.days}>
                     {h.days}
                     <br />
-                    <span>{h.hours}</span>
+                    <span className="data">{h.hours}</span>
                   </p>
                 ),
               )}
+              <OpenStatus className="home-location-status" />
             </div>
           </div>
           <div>
@@ -208,16 +227,16 @@ export default function Home() {
         <div className="home-shell">
           <div className="home-section-heading">
             <div>
-              <p className="eyebrow">Our treatments</p>
+              <Index n="01">Our treatments</Index>
               <h2 id="treatments-title">Find the right care for your smile.</h2><p className="home-section-intro">A considered range of dental care.</p>
             </div>
             <Link to="/services/" className="text-link">
               Explore all {services.length} treatments <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="home-treatment-grid">
+          <Reveal bare className="home-treatment-grid stagger">
             {featured.map((s) => (
-              <article key={s.slug} className="home-treatment-card">
+              <article key={s.slug} className="home-treatment-card spotlight lift">
                 {s.image && (
                   <div className="home-treatment-media">
                     <img
@@ -241,24 +260,27 @@ export default function Home() {
                       <Link to={`/services/${s.slug}/`}>{s.name}</Link>
                     </h3>
                     <p>{s.summary}</p>
-                    <Link
-                      to={`/services/${s.slug}/`}
-                      className="text-link"
-                      aria-label={`View treatment: ${s.name}`}
-                    >
-                      View treatment <ArrowRight size={16} />
-                    </Link>
+                    <div className="home-treatment-foot">
+                      <Link
+                        to={`/services/${s.slug}/`}
+                        className="text-link"
+                        aria-label={`View treatment: ${s.name}`}
+                      >
+                        View treatment <ArrowRight size={16} />
+                      </Link>
+                      {s.fee.amount !== null && <span className="data home-treatment-fee">{formatFee(s.fee)}</span>}
+                    </div>
                   </div>
                 </div>
               </article>
             ))}
-          </div>
+          </Reveal>
           {remaining.length > 0 && (
             <div className="home-more-treatments">
               <h3>More ways to care for your smile</h3>
               <div>
                 {remaining.map((s) => (
-                  <article key={s.slug}>
+                  <article key={s.slug} className="home-more-item">
                     <Tooth size={22} />
                     <div>
                       <h4>
@@ -286,16 +308,16 @@ export default function Home() {
           <div className="home-shell">
             <div className="home-section-heading">
               <div>
-                <p className="eyebrow">Our team</p>
+                <Index n="02">Our team</Index>
                 <h2 id="team-title">Meet the people behind your care.</h2>
               </div>
               <Link to="/team/" className="text-link">
                 Meet our team <ArrowRight size={16} />
               </Link>
             </div>
-            <div className="home-team-grid">
+            <Reveal bare className="home-team-grid stagger">
               {team.map((c) => (
-                <article key={c.id} className="home-team-card">
+                <article key={c.id} className="home-team-card spotlight lift">
                   {c.portrait && (
                     <img
                       {...portraitSources(c.portrait.src)}
@@ -323,7 +345,7 @@ export default function Home() {
                   </div>
                 </article>
               ))}
-            </div>
+            </Reveal>
           </div>
         </section>
       )}
@@ -333,7 +355,7 @@ export default function Home() {
       >
         <div className="home-shell home-international-grid">
           <div>
-            <p className="eyebrow">International clients</p>
+            <Index n="03">International clients</Index>
             <h2 id="international-title">
               Visiting Pakistan?
               <br />
@@ -377,7 +399,7 @@ export default function Home() {
       <section className="home-section home-care" aria-labelledby="care-title">
         <div className="home-shell">
           <div className="home-care-intro">
-            <p className="eyebrow">Clinic Overview &amp; Care Philosophy</p>
+            <Index n="04">Clinic overview & care philosophy</Index>
             <h2 id="care-title">Care that puts you at ease.</h2>
             <p data-geo-answer="true">
               Dr Ali Dental Centre provides modern dentistry with gentle care
@@ -386,15 +408,15 @@ export default function Home() {
               estimates, unhurried consultations, and patient-first treatment.
             </p>
           </div>
-          <ul className="home-reassurance">
+          <Reveal as="ul" bare className="home-reassurance stagger">
             {reassurance.map(({ icon: Icon, title, body }) => (
               <li key={title}>
-                <Icon size={28} />
+                <span className="home-reassurance-icon"><Icon size={26} /></span>
                 <h3>{title}</h3>
                 <p>{body}</p>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </div>
       </section>
       <section
@@ -403,7 +425,7 @@ export default function Home() {
       >
         <div className="home-shell home-booking-grid">
           <div className="home-steps">
-            <p className="eyebrow">How to book</p>
+            <Index n="05">How to book</Index>
             <h2>A clearer path to your next appointment.</h2>
             <p className="home-section-intro">
               From your first message to your visit, we keep things simple and
@@ -412,7 +434,7 @@ export default function Home() {
             <ol>
               {steps.map((s, i) => (
                 <li key={s.title}>
-                  <span>{i + 1}</span>
+                  <span className="data">{String(i + 1).padStart(2, "0")}</span>
                   <div>
                     <h3>{s.title}</h3>
                     <p>{s.body}</p>
@@ -451,9 +473,10 @@ export default function Home() {
                       <p key={h.days}>
                         {h.days}
                         <br />
-                        {h.hours}
+                        <span className="data">{h.hours}</span>
                       </p>
                     ))}
+                    <OpenStatus className="mt-1" />
                   </dd>
                 </div>
               </div>
@@ -558,7 +581,7 @@ export default function Home() {
           <div className="home-shell">
             <div className="home-section-heading">
               <div>
-                <p className="eyebrow">Oral-care journal</p>
+                <Index n="06">Oral-care journal</Index>
                 <h2 id="journal-title">
                   A little knowledge, a healthier smile.
                 </h2>
@@ -567,16 +590,16 @@ export default function Home() {
                 Browse all articles <ArrowRight size={16} />
               </Link>
             </div>
-            <div className="home-article-grid">
+            <Reveal bare className="home-article-grid stagger">
               {/* Three per row on desktop: show the latest three so no card sits alone. */}
               {articles.slice(0, 3).map((a) => (
                 <ArticleCard key={a.slug} article={a} />
               ))}
-            </div>
+            </Reveal>
           </div>
         </section>
       )}
-      <section className="home-final-cta" aria-label="Book a visit">
+      <section className="home-final-cta bg-grid" aria-label="Book a visit">
         <div className="home-shell">
           <div>
             <h2>Ready to take the next step?</h2>

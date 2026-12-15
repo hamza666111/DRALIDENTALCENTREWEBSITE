@@ -25,7 +25,7 @@ export const displayName = (c: Clinician, index: number) => c.name ?? `Clinician
 function Row({ icon, label, step, children }: { icon: ReactNode; label: string; step: number; children: ReactNode }) {
   return (
     <div data-step style={{ ['--d' as string]: `${step}ms` }} className="grid gap-1 border-t border-line py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
-      <dt className="flex items-center gap-2.5 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-muted">
+      <dt className="data flex items-center gap-2.5 text-[0.75rem] uppercase tracking-[0.12em] text-muted">
         <span className="text-brand" aria-hidden>{icon}</span>
         {label}
       </dt>
@@ -61,7 +61,7 @@ export default function ClinicianProfile({ c, index, priority }: { c: Clinician;
       <div className="grid-layout items-start gap-y-8">
         <figure data-step data-portrait style={{ ['--d' as string]: '0ms' }} className={`relative col-span-4 mx-auto w-full max-w-[360px] md:col-span-4 md:max-w-none lg:col-span-5 ${flip ? 'md:order-2 md:col-start-5 lg:col-start-8' : ''}`}>
           <ArchLine className="absolute -top-6 left-0 h-40 w-full opacity-80 md:-left-6 md:w-[calc(100%+3rem)]" />
-          <div className="arch-top relative aspect-[4/5] overflow-hidden bg-pale">
+          <div className="group arch-top relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-pale to-[#d6eaf1]">
             {c.portrait ? (
               <img
                 src={c.portrait.src}
@@ -71,7 +71,7 @@ export default function ClinicianProfile({ c, index, priority }: { c: Clinician;
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
                 sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 360px"
-                className="h-full w-full object-cover"
+                className="zoom-img h-full w-full object-cover"
               />
             ) : (
               <PortraitPlaceholder />

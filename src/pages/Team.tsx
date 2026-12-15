@@ -11,6 +11,7 @@ export default function Team() {
   return (
     <>
       <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-surface to-canvas">
+        <div className="aurora" aria-hidden />
         <ArchLine className="absolute -left-1/4 -top-10 h-[380px] w-[150%] opacity-70" />
         <div className="shell relative py-12 md:py-16 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -44,7 +45,7 @@ export default function Team() {
 
                 <nav aria-label="Meet the team" className="relative flex flex-col gap-3.5 sm:gap-4 w-full">
                   <div className="flex items-center justify-between px-1">
-                    <p className="text-[0.78rem] font-bold uppercase tracking-[0.14em] text-muted">
+                    <p className="data text-[0.75rem] uppercase tracking-[0.14em] text-muted">
                       Clinical Practitioners
                     </p>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 text-[0.8rem] font-semibold text-accent">
@@ -60,7 +61,7 @@ export default function Team() {
                         <li key={c.id} className={floatClass}>
                           <a
                             href={`#${c.slug}`}
-                            className="group flex items-center gap-4 rounded-[16px] border border-line bg-surface/90 p-3 sm:p-3.5 shadow-[0_10px_26px_-10px_rgba(17,23,25,0.08)] backdrop-blur-md transition-all duration-300 hover:border-action hover:bg-surface hover:shadow-[0_18px_36px_-10px_rgba(0,107,145,0.18)] hover:-translate-y-0.5"
+                            className="group spotlight flex items-center gap-4 rounded-[16px] border border-line bg-surface/90 p-3 sm:p-3.5 shadow-[0_10px_26px_-10px_rgba(17,23,25,0.08)] backdrop-blur-md transition-all duration-300 hover:border-[#9fd4e7] hover:bg-surface hover:shadow-[0_18px_36px_-10px_rgba(0,107,145,0.18)] hover:-translate-y-0.5"
                           >
                             <span className="relative h-16 w-16 sm:h-[68px] sm:w-[68px] shrink-0 overflow-hidden rounded-[14px] bg-[#e4ebee] ring-2 ring-line/80 transition-all duration-300 group-hover:ring-action/40">
                               {c.portrait ? (
@@ -91,7 +92,7 @@ export default function Team() {
                               <p className="mt-0.5 truncate text-[0.82rem] font-semibold text-action">
                                 {c.role}
                               </p>
-                              <p className="mt-0.5 truncate text-[0.76rem] text-muted">
+                              <p className="data mt-0.5 truncate text-[0.72rem] text-muted">
                                 {c.qualifications?.[0] ?? 'Verified PMDC Registered'}
                               </p>
                             </div>

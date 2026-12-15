@@ -8,7 +8,7 @@ export default function ArticleCard({ article, compact = false }: { article: Art
   const imgHeight = compact ? 80 : (article.imageHeight || 450)
 
   return (
-    <article className={`group relative flex ${compact ? 'flex-row items-center gap-4' : 'flex-col'} h-full`}>
+    <article className={`article-card group relative flex ${compact ? 'flex-row items-center gap-4' : 'flex-col'} h-full`}>
       <div className={`overflow-hidden rounded-[10px] bg-pale ${compact ? 'h-20 w-24 shrink-0' : 'aspect-[4/3]'}`}>
         <img
           src={article.image}
@@ -23,11 +23,11 @@ export default function ArticleCard({ article, compact = false }: { article: Art
         <div className="flex items-center gap-2">
           <p className="eyebrow !text-[0.78rem]">{label}</p>
           {article.readingTimeMinutes && (
-            <span className="text-[0.8rem] text-muted">· {article.readingTimeMinutes} min read</span>
+            <span className="data text-[0.75rem] text-muted">· {article.readingTimeMinutes} min read</span>
           )}
         </div>
         <h3 className={`${compact ? 'text-xl' : 'h3'} mt-2 font-serif text-ink`}>
-          <Link to={`/blog/${article.slug}/`} className="after:absolute after:inset-0 group-hover:text-action">{article.title}</Link>
+          <Link to={`/blog/${article.slug}/`} className="article-card-title after:absolute after:inset-0 group-hover:text-action">{article.title}</Link>
         </h3>
         {!compact && <p className="mt-2 text-[0.95rem] text-muted">{article.excerpt}</p>}
         {!compact && (

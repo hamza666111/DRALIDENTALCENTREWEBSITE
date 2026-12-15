@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { clinic, images, integrations } from '../config/site'
 import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
+import OpenStatus from '../components/OpenStatus'
 
 const steps = [
   { title: 'Send request', body: 'Use the form or WhatsApp to tell us what you need and when suits you.' },
@@ -32,7 +33,7 @@ export default function Contact() {
               width={1000}
               height={750}
               loading="lazy"
-              className="zoom-img aspect-[4/3] w-full object-cover"
+              className="zoom-img hero-img-in aspect-[4/3] w-full object-cover"
             />
           </div>
         }
@@ -45,7 +46,7 @@ export default function Contact() {
             <h2 className="h3 text-ink">Our details</h2>
             <dl className="mt-5 space-y-5">
               {[
-                { icon: Clock, k: 'Opening hours', v: clinic.openingHours ? <ul>{clinic.openingHours.map((h) => <li key={h.days}>{h.days}: {h.hours}</li>)}</ul> : null },
+                { icon: Clock, k: 'Opening hours', v: clinic.openingHours ? <><ul>{clinic.openingHours.map((h) => <li key={h.days}>{h.days}: <span className="data text-[0.9rem]">{h.hours}</span></li>)}</ul><OpenStatus className="mt-1.5" /></> : null },
                 {
                   icon: Pin,
                   k: 'Clinic address',
@@ -71,12 +72,12 @@ export default function Contact() {
                   ) : null,
                 },
               ].map(({ icon: Icon, k, v }) => (
-                <div key={k} className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pale text-brand"><Icon size={20} /></span><div><dt className="font-semibold text-ink">{k}</dt><dd className="text-muted">{v ?? 'To be confirmed'}</dd></div></div>
+                <div key={k} className="contact-detail group flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#cfe7f1] bg-gradient-to-br from-white to-pale text-brand transition-transform duration-300 group-hover:scale-110"><Icon size={20} /></span><div><dt className="font-semibold text-ink">{k}</dt><dd className="text-muted">{v ?? 'To be confirmed'}</dd></div></div>
               ))}
             </dl>
             <h3 className="mt-10 font-semibold text-ink">Clinic location</h3>
             {clinic.mapEmbedUrl ? (
-              <iframe title={`Map showing ${clinic.name}`} src={clinic.mapEmbedUrl} loading="lazy" className="mt-3 aspect-[4/3] w-full rounded-[12px] border border-line" />
+              <iframe title={`Map showing ${clinic.name}`} src={clinic.mapEmbedUrl} loading="lazy" className="mt-3 aspect-[4/3] w-full rounded-[16px] border border-line shadow-[0_24px_50px_-36px_rgba(10,34,48,0.45)]" />
             ) : (
               <div className="mt-3 flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#b8cbd1] bg-pale text-center text-sm text-muted"><Pin size={28} className="text-brand" />Clinic location to be added once verified</div>
             )}
@@ -102,10 +103,10 @@ export default function Contact() {
       <section className="border-t border-line bg-surface py-16 md:py-24" aria-labelledby="steps-title">
         <div className="shell">
           <Reveal><SectionHeading eyebrow="How it works" id="steps-title" title="Your visit in three simple steps." /></Reveal>
-          <Reveal as="ol" className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
+          <Reveal as="ol" bare className="stagger mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
             {steps.map((s, i) => (
               <li key={s.title} className={`md:px-8 ${i ? 'md:border-l md:border-line' : 'md:pl-0'}`}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pale font-serif text-xl text-brand">{String(i + 1).padStart(2, '0')}</span>
+                <span className="data flex h-11 w-11 items-center justify-center rounded-full border border-[#9fd4e7] bg-white text-[0.85rem] text-brand shadow-[0_0_0_6px_rgba(18,168,214,0.07)]">{String(i + 1).padStart(2, '0')}</span>
                 <h3 className="h3 mt-4 text-ink">{s.title}</h3>
                 <p className="mt-2 text-[0.95rem] text-muted">{s.body}</p>
               </li>

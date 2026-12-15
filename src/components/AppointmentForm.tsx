@@ -75,14 +75,14 @@ export default function AppointmentForm() {
       </div>
     )
 
-  const field = 'mt-1.5 block min-h-[48px] w-full rounded-[8px] border bg-surface px-4 text-[1rem] text-ink transition-colors focus:border-action focus:outline-none focus:ring-2 focus:ring-action/25'
+  const field = 'mt-1.5 block min-h-[48px] w-full rounded-[10px] border bg-surface px-4 text-[1rem] text-ink transition-[border-color,box-shadow] duration-200 hover:border-[#9fd4e7] focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15'
   const errCls = (k: keyof Values) => (errors[k] ? 'border-[#b42318]' : 'border-line')
   const Err = ({ k }: { k: keyof Values }) => (errors[k] ? <p id={`${k}-err`} className="mt-1.5 text-sm font-medium text-[#b42318]">{errors[k]}</p> : null)
   const desc = (k: keyof Values) => (errors[k] ? `${k}-err` : undefined)
   const errList = Object.entries(errors).filter(([, m]) => m)
 
   return (
-    <form noValidate onSubmit={submit} aria-labelledby="form-title" className="rounded-[12px] border border-line bg-surface p-6 md:p-8">
+    <form noValidate onSubmit={submit} aria-labelledby="form-title" className="appointment-form relative overflow-hidden rounded-[16px] border border-line bg-surface p-6 shadow-[0_24px_50px_-36px_rgba(10,34,48,0.45)] md:p-8">
       <h2 id="form-title" className="h3 text-ink">Request an appointment</h2>
       <p className="mt-2 text-[0.95rem] text-muted">Share a few details and the team will be in touch to confirm availability. Please don’t include medical history here.</p>
       <p className="mt-2 text-sm text-muted">Fields marked <span aria-hidden className="text-[#b42318]">*</span><span className="sr-only">with an asterisk</span> are required.</p>

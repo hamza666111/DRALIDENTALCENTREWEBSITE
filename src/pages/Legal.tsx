@@ -1,6 +1,6 @@
 import Breadcrumbs from '../components/Breadcrumbs'
 import PageIntro from '../components/PageIntro'
-import { clinic } from '../config/site'
+import { clinic, showPreviewNotices } from '../config/site'
 
 type Section = { title: string; body: string; review?: string }
 
@@ -9,13 +9,14 @@ function LegalPage({ title, eyebrow, intro, sections }: { title: string; eyebrow
     <>
       <PageIntro eyebrow={eyebrow} title={title} intro={intro} breadcrumbs={<Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: title }]} />} />
       <div className="shell py-14">
-        <p role="note" className="max-w-[720px] rounded-[10px] border border-[#ecd9b4] bg-[#fdf6e9] px-5 py-4 text-[0.92rem] text-[#5c4a26]"><strong>Owner review required.</strong> Highlighted items describe practices the clinic must confirm before publication. Last updated: to be confirmed.</p>
-        <div className="mt-10 max-w-[720px] space-y-10">
-          {sections.map((s) => (
-            <section key={s.title}>
-              <h2 className="h3 text-ink">{s.title}</h2>
+        {/* Internal review notes: development builds only. */}
+        {showPreviewNotices && <p role="note" className="mb-10 max-w-[720px] rounded-[10px] border border-[#ecd9b4] bg-[#fdf6e9] px-5 py-4 text-[0.92rem] text-[#5c4a26]"><strong>Owner review required.</strong> Highlighted items describe practices the clinic must confirm before publication. Last updated: to be confirmed.</p>}
+        <div className="max-w-[720px] space-y-10">
+          {sections.map((s, i) => (
+            <section key={s.title} className="legal-section">
+              <h2 className="h3 flex items-baseline gap-4 text-ink"><span className="data text-[0.8rem] tracking-normal text-brand">{String(i + 1).padStart(2, '0')}</span>{s.title}</h2>
               <p className="mt-3 text-muted">{s.body}</p>
-              {s.review && <p className="mt-3 rounded-[8px] border border-dashed border-[#d9b96f] bg-[#fffaf0] px-4 py-3 text-sm text-[#5c4a26]">To confirm: {s.review}</p>}
+              {showPreviewNotices && s.review && <p className="mt-3 rounded-[8px] border border-dashed border-[#d9b96f] bg-[#fffaf0] px-4 py-3 text-sm text-[#5c4a26]">To confirm: {s.review}</p>}
             </section>
           ))}
         </div>

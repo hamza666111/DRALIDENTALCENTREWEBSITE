@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useActiveSection } from '../lib/useActiveSection'
 import ArticleCard from '../components/ArticleCard'
 import Breadcrumbs from '../components/Breadcrumbs'
 import ContactPanel from '../components/ContactPanel'
@@ -8,19 +9,21 @@ import { articleBodies, getService, type Service } from '../config/site'
 import { findVisibleArticle, visibleArticles } from '../lib/articles'
 import { Link } from '../lib/router'
 import NotFound from './NotFound'
+import { formatFee } from '../lib/whatsapp'
 
 /** Reusable article template driven by articleBodies in the config. */
 export default function Article({ slug }: { slug: string }) {
   const a = findVisibleArticle(slug)
   const body = articleBodies[slug]
   const [tocOpen, setTocOpen] = useState(false)
+  const active = useActiveSection(useMemo(() => body?.sections.map((s) => s.id) ?? [], [body]))
   if (!a || !body) return <NotFound />
   const related = visibleArticles().filter((x) => x.slug !== slug).slice(0, 3)
   const svc = body.services.map(getService).filter(Boolean) as Service[]
   const toc = (
     <ol className="space-y-1">
       {body.sections.map((s, i) => (
-        <li key={s.id}><a href={`#${s.id}`} onClick={() => setTocOpen(false)} className="flex min-h-[44px] items-center gap-3 border-b border-line text-[0.92rem] font-medium text-action hover:text-action-hover"><span className="font-serif text-lg text-brand/60">{String(i + 1).padStart(2, '0')}</span>{s.title}</a></li>
+        <li key={s.id}><a href={`#${s.id}`} aria-current={active === s.id ? 'location' : undefined} onClick={() => setTocOpen(false)} className="toc-link flex min-h-[44px] items-center gap-3 border-b border-line text-[0.92rem] font-medium"><span className="data text-[0.75rem]">{String(i + 1).padStart(2, '0')}</span>{s.title}</a></li>
       ))}
     </ol>
   )
@@ -28,7 +31,8 @@ export default function Article({ slug }: { slug: string }) {
   return (
     <>
       <header className="relative overflow-hidden bg-gradient-to-b from-surface to-canvas">
-        <div className="shell">
+        <div className="aurora" aria-hidden />
+        <div className="shell relative">
           <div className="pt-4"><Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Blog', to: '/blog/' }, { label: a.title }]} /></div>
           <div className="grid-layout items-center gap-y-8 pb-10 pt-6">
             <div className="col-span-4 md:col-span-8 lg:col-span-7">
@@ -55,7 +59,7 @@ export default function Article({ slug }: { slug: string }) {
                   .filter(([, v]) => Boolean(v))
                   .map(([k, v]) => (
                     <div key={k as string}>
-                      <dt className="text-muted">{k}</dt>
+                      <dt className="data text-[0.72rem] uppercase tracking-[0.12em] text-muted">{k}</dt>
                       <dd className="font-semibold text-ink">{v}</dd>
                     </div>
                   ))}
@@ -69,7 +73,7 @@ export default function Article({ slug }: { slug: string }) {
                   width={a.imageWidth || 1200}
                   height={a.imageHeight || 900}
                   loading="lazy"
-                  className="zoom-img aspect-[4/3] w-full object-cover"
+                  className="zoom-img hero-img-in aspect-[4/3] w-full object-cover"
                 />
               </div>
             </div>
@@ -93,7 +97,7 @@ export default function Article({ slug }: { slug: string }) {
               </div>
               {body.sections.map((s, i) => (
                 <section key={s.id} id={s.id} className="scroll-mt-28 border-t border-line pt-10 mt-10 first-of-type:mt-10">
-                  <h2 className="flex items-baseline gap-4 font-serif text-[2rem] leading-tight text-ink md:text-[2.4rem]"><span className="text-brand/50">{String(i + 1).padStart(2, '0')}</span>{s.title}</h2>
+                  <h2 className="flex items-baseline gap-4 font-serif text-[2rem] leading-tight text-ink md:text-[2.4rem]"><span className="data text-[0.85rem] tracking-normal text-brand">{String(i + 1).padStart(2, '0')}</span>{s.title}</h2>
                   <p className="mt-4 text-muted leading-relaxed">{s.body}</p>
                   {s.points && <ul className="mt-4 space-y-2">{s.points.map((p) => <li key={p} className="flex gap-3"><span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-action" />{p}</li>)}</ul>}
                   {s.sub?.map((x) => <div key={x.title} className="mt-6"><h3 className="font-serif text-2xl text-ink">{x.title}</h3><p className="mt-2 text-muted leading-relaxed">{x.body}</p></div>)}
@@ -116,10 +120,11 @@ export default function Article({ slug }: { slug: string }) {
                   </div>
                   <ul className="mt-5 grid gap-4 sm:grid-cols-2">
                     {svc.map((s) => (
-                      <li key={s.slug} className="group rounded-[10px] border border-line bg-pale/40 p-4 transition-colors hover:bg-pale">
+                      <li key={s.slug} className="group spotlight lift rounded-[12px] border border-line bg-pale/40 p-4 transition-colors hover:bg-pale">
                         <Link to={`/services/${s.slug}/`} className="block">
                           <span className="font-serif text-lg text-ink group-hover:text-action">{s.name}</span>
                           <span className="mt-1 block text-xs text-muted line-clamp-2">{s.summary}</span>
+                          {s.fee.amount !== null && <span className="data mt-2 block text-[0.75rem] text-ink">{formatFee(s.fee)}</span>}
                           <span className="mt-3 inline-flex items-center text-xs font-semibold text-action">
                             Learn more & fees <ArrowRight size={14} className="ml-1 arrow-move" />
                           </span>
@@ -141,7 +146,7 @@ export default function Article({ slug }: { slug: string }) {
         {related.length > 0 && (
           <Reveal as="section" className="mt-16 border-t border-line pt-12" aria-labelledby="rel">
             <div className="flex items-end justify-between gap-4"><h2 id="rel" className="h2 text-ink">Related articles</h2><Link to="/blog/" className="text-link">View all articles <ArrowRight size={16} /></Link></div>
-            <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ArticleCard key={r.slug} article={r} />)}</div>
+            <div className="stagger is-visible mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ArticleCard key={r.slug} article={r} />)}</div>
           </Reveal>
         )}
       </div>

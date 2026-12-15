@@ -3,21 +3,21 @@
 .home-shell { width: min(100% - 80px, 1280px); margin-inline: auto; }
 .home-page h1, .home-page h2, .home-page h3 { font-family: var(--font-serif); font-weight: 400; line-height: 1.08; letter-spacing: -.025em; }
 .home-page h1 { font-size: clamp(3.1rem, 5.5vw, 5.7rem); margin: 18px 0; }
-.home-h1-context { display: block; margin-bottom: 18px; font-family: var(--font-sans); font-size: .72rem; line-height: 1.5; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #007ca5; }
+.home-h1-context { display: block; margin-bottom: 18px; font-family: var(--font-mono); font-size: .78rem; line-height: 1.5; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #007ca5; }
 .home-page h2 { font-size: clamp(2.2rem, 3.4vw, 3.35rem); }
 .home-page h3 { font-size: 1.65rem; }
 .home-page p { color: #526671; }
-.home-page .eyebrow { color: #007ca5; font-size: .8rem; letter-spacing: .18em; margin-bottom: 12px; }
+.home-page .eyebrow { color: #007ca5; margin-bottom: 12px; }
+.home-page .section-index { margin-bottom: 14px; }
 .home-page .btn { min-height: 48px; border-radius: 6px; }
-.home-page .btn-primary { background: linear-gradient(115deg, #0084aa, #006b91); box-shadow: inset 0 1px 0 #ffffff30; }
-.home-page .btn-primary:hover { background: #005674; }
 .home-page :is(a, button, input, select, summary):focus-visible { outline: 3px solid #007ca5; outline-offset: 4px; }
-.home-hero { background: linear-gradient(120deg, #fff 12%, #f0f9fc 100%); }
+.home-hero { position: relative; overflow: hidden; background: linear-gradient(120deg, #fff 12%, #f0f9fc 100%); }
+.home-hero > .home-shell { position: relative; }
 .home-hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 36px; padding-block: 44px 28px; }
 .home-hero-copy { padding-block: 20px; min-width: 0; }
 .home-lead { max-width: 40ch; font-size: 1.1rem; }
 .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 26px; }
-.home-explore { margin-top: 10px; }
+.home-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 12px; }
 .home-hero-media { position: relative; overflow: hidden; border-radius: 56% 0 6px 6px / 68% 0 6px 6px; background: #e6f0f3; }
 .home-hero-media img { width: 100%; aspect-ratio: 1.15; object-fit: cover; }
 .home-hero-media figcaption { position: absolute; bottom: 12px; right: 12px; max-width: calc(100% - 24px); font-size: .75rem; background: #fffffff0; color: #425b68; padding: 5px 9px; border-radius: 5px; }
@@ -33,10 +33,11 @@
 .home-section-heading > .text-link { flex-shrink: 0; }
 .home-treatments { background: #f3fafc; }
 .home-treatment-grid, .home-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-.home-treatment-card { border: 1px solid #dfedf2; border-radius: 8px; background: #fff; padding: 10px; transition: transform 180ms ease, box-shadow 180ms ease; }
-.home-treatment-card:hover, .home-treatment-card:focus-within { transform: translateY(-3px); box-shadow: 0 10px 25px #0056740d; }
+.home-treatment-card { border: 1px solid #dfedf2; border-radius: 12px; background: #fff; padding: 10px; }
+.home-treatment-card:hover { border-color: #c4e2ed; }
 .home-treatment-media { position: relative; border-radius: 5px; overflow: hidden; background: #e6f0f3; }
-.home-treatment-media img { width: 100%; aspect-ratio: 2.25; object-fit: cover; }
+.home-treatment-media img { width: 100%; aspect-ratio: 2.25; object-fit: cover; transition: scale var(--t3) var(--ease); }
+.home-treatment-card:hover .home-treatment-media img { scale: 1.05; }
 .home-treatment-media > span { position: absolute; bottom: 4px; right: 5px; background: #ffffffe8; font-size: .72rem; padding: 1px 5px; border-radius: 3px; }
 .home-treatment-copy { display: flex; align-items: start; gap: 12px; padding: 17px 8px 4px; }
 .home-treatment-copy > div { flex: 1; min-width: 0; }
@@ -51,8 +52,10 @@
 .home-more-treatments p { font-size: .85rem; }
 .home-all-treatments { margin-top: 20px; }
 .home-team { background: linear-gradient(#fff, #f8fcfd); }
-.home-team-card { border: 1px solid #e1edf1; border-radius: 8px; padding: 10px; background: #fff; }
-.home-team-card > img { width: 100%; height: 260px; object-fit: cover; object-position: center top; border-radius: 5px; background: #edf4f7; }
+.home-team-card { border: 1px solid #e1edf1; border-radius: 12px; padding: 10px; background: #fff; }
+.home-team-card:hover { border-color: #c4e2ed; }
+.home-team-card > img { width: 100%; height: 260px; object-fit: cover; object-position: center top; border-radius: 6px; background: linear-gradient(160deg, #eef7fa, #dcedf3); transition: filter var(--t3) var(--ease), scale var(--t3) var(--ease); }
+.home-team-card:hover > img { filter: saturate(1.1) contrast(1.03); }
 .home-team-card > div { padding: 15px 9px 0; }
 .home-team-card .home-team-role { font-size: .86rem; color: #00799c; margin-top: 5px; }
 .home-team-focus { font-size: .85rem; margin-top: 10px; }
@@ -73,7 +76,8 @@
 .home-care-intro > p:last-child { margin-top: 20px; }
 .home-reassurance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 36px; }
 .home-reassurance li { border-top: 1px solid #deebf0; padding-top: 24px; }
-.home-reassurance svg { color: #0088ad; margin-bottom: 14px; }
+.home-reassurance-icon { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 16px; border-radius: 50%; color: #0088ad; background: radial-gradient(circle at 30% 30%, #fff, #e3f4fa); border: 1px solid #cfe7f1; box-shadow: 0 10px 24px -16px rgba(0, 107, 145, .6); transition: scale var(--t2) var(--ease); }
+.home-reassurance li:hover .home-reassurance-icon { scale: 1.08; }
 .home-reassurance p { margin-top: 10px; font-size: .95rem; }
 .home-booking-section { background: linear-gradient(120deg, #f7fcfd, #edf8fc); }
 .home-booking-grid { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-areas: 'steps form' 'faq form' 'visit form'; gap: 36px 48px; align-items: start; }
@@ -81,7 +85,7 @@
 .home-section-intro { margin-top: 14px; }
 .home-steps ol { display: flex; gap: 22px; margin-block: 30px 22px; }
 .home-steps li { flex: 1; min-width: 0; }
-.home-steps li > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #d4eff8; color: #00789b; font-family: var(--font-serif); font-size: 1.4rem; margin-bottom: 16px; }
+.home-steps li > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 1px solid #9fd4e7; color: #00789b; font-size: .85rem; margin-bottom: 16px; box-shadow: 0 0 0 6px rgba(18, 168, 214, .07); }
 .home-steps h3 { font-size: 1.5rem; }
 .home-steps li p { margin-top: 8px; font-size: .88rem; }
 .home-faq { grid-area: faq; }
@@ -239,3 +243,40 @@
 
 /* Treatment title links: at least 44px tall to tap, without shifting the layout. */
 .home-treatment-copy h3 a { display: inline-block; padding-block: 6px; margin-block: -6px; }
+
+/* ── Refined visual layer ─────────────────────────────────────────────── */
+.home-page h1 em { font-style: italic; background: linear-gradient(100deg, #0a8fbf, #12a8d6 45%, #006b91); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.home-hero-chip { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 10px 30px -16px rgba(10, 34, 48, .45); font-size: .82rem; font-weight: 600; color: #142c35; animation: chip-in 700ms var(--ease) 500ms both; }
+.home-hero-chip .data { color: #006b91; }
+.home-hero-chip-sep { width: 1px; height: 14px; background: #b9d6e1; }
+@keyframes chip-in { from { opacity: 0; translate: 0 10px; } }
+.home-location-status { margin-top: 6px; }
+
+.home-treatment-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-treatment-fee { font-size: .8rem; color: #142c35; white-space: nowrap; }
+.home-more-item { transition: border-color var(--t2) ease; }
+.home-more-item:hover { border-top-color: #0a8fbf; }
+.home-more-item > svg { transition: translate var(--t2) var(--ease); }
+.home-more-item:hover > svg { translate: 0 -3px; }
+
+/* International: the flight path travels towards Lahore and the pin pulses. */
+@keyframes flight { to { stroke-dashoffset: -22; } }
+@keyframes pin-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.home-flight-path { animation: flight 1.6s linear infinite; }
+.home-globe-dot { animation: pin-pulse 2.4s ease-in-out infinite; }
+.home-globe svg > circle:first-child { fill: rgba(95, 212, 245, .04); }
+
+.home-final-cta { position: relative; overflow: hidden; }
+.home-final-cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); translate: -100% 0; animation: closing-sheen 7s var(--ease) 1s infinite; pointer-events: none; }
+@keyframes closing-sheen { 0%, 60% { translate: -100% 0; } 100% { translate: 100% 0; } }
+.home-final-cta > div { position: relative; z-index: 1; }
+
+@media (max-width: 767px) {
+  .home-hero-chip { left: 10px; bottom: 10px; padding: 8px 12px; font-size: .78rem; }
+  .home-treatment-card.lift:hover { transform: none; box-shadow: none; }
+  .home-treatment-card.spotlight::before, .home-treatment-card.spotlight::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-flight-path, .home-globe-dot, .home-final-cta::after { animation: none; }
+  .home-treatment-card:hover .home-treatment-media img { scale: 1; }
+}
