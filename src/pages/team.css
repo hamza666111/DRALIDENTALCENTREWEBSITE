@@ -6,10 +6,88 @@
 .team-hero-copy { transition: opacity 420ms var(--ease), translate 520ms var(--ease), filter 420ms ease; }
 .team-hero[data-spotlight='on'] .team-hero-copy { opacity: 0; translate: -24px 0; filter: blur(4px); pointer-events: none; }
 
-/* Dentist list: the hovered card leans in, the others dim. */
-.team-hero nav li > a { transition: opacity 360ms ease, filter 360ms ease, translate 520ms var(--ease), border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease; }
-.team-hero[data-spotlight='on'] nav li:not(.is-active) > a { opacity: .45; filter: saturate(.5); }
-.team-hero nav li.is-active > a { translate: -10px 0; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(18, 168, 214, .12), 0 22px 44px -22px rgba(0, 107, 145, .45); }
+/* Dentist cards: profile cards (round photo, name, specialty, qualification, experience,
+   location, a booking button) standing side by side, overlapping very slightly, each card to
+   the right on top. The row floats gently. The card under the pointer (or open in the preview)
+   lifts and comes to the front; while the preview is open the other cards dim. */
+.team-deck { --overlap: 12px; display: flex; justify-content: center; align-items: stretch; padding: 14px 4px 10px; animation: deck-float 6s ease-in-out infinite; }
+.team-deck > li { position: relative; display: flex; flex: 0 0 auto; width: min(200px, calc((100% + 2 * var(--overlap)) / 3)); }
+.team-deck > li + li { margin-left: calc(-1 * var(--overlap)); }
+.team-deck > li:nth-child(1) { z-index: 1; --pile-rot: -4deg; --swing: -30px; --delay: 0ms; }
+.team-deck > li:nth-child(2) { z-index: 2; --pile-rot: 2deg; --swing: 22px; --delay: 70ms; }
+.team-deck > li:nth-child(3) { z-index: 3; --pile-rot: 5deg; --swing: -38px; --delay: 140ms; }
+.team-deck > li:is(:hover, :focus-within, .is-active) { z-index: 10; }
+
+.deck-card { display: flex; flex-direction: column; width: 100%; container-type: inline-size; padding: 14px 13px 14px; border-radius: 20px; border: 1px solid #e3edf2; background: #fff; box-shadow: 0 20px 40px -26px rgba(10, 34, 48, .4), 0 2px 8px -4px rgba(10, 34, 48, .12); transition: opacity 360ms ease, filter 360ms ease, translate 420ms var(--ease), border-color 300ms ease, box-shadow 300ms ease; }
+.team-deck > li:is(:hover, :focus-within) > .deck-card { translate: 0 -8px; border-color: #b9dfec; box-shadow: 0 28px 48px -24px rgba(0, 107, 145, .38), 0 2px 8px -4px rgba(10, 34, 48, .12); }
+.team-hero[data-spotlight='on'] .team-deck > li:not(.is-active) > .deck-card { opacity: .45; filter: saturate(.5); }
+.team-hero .team-deck > li.is-active > .deck-card { translate: 0 -10px; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(18, 168, 214, .12), 0 22px 44px -22px rgba(0, 107, 145, .45); }
+
+/* Photo, name and role: centred, and a link to the full profile. */
+.deck-profile { display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 12px; }
+.deck-photo { width: 72%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #eaf6fa, #d8ebf2); box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e1eef3; margin: 4px 0 12px; }
+.deck-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transition: scale 300ms var(--ease); }
+.deck-profile:hover .deck-photo img { scale: 1.05; }
+.deck-photo-initial { display: grid; place-items: center; height: 100%; font-family: var(--font-serif); font-size: 2rem; color: var(--color-muted); }
+.deck-name { font-family: var(--font-serif); font-weight: 700; font-size: clamp(.95rem, 9cqi, 1.2rem); line-height: 1.15; color: var(--color-ink); transition: color 200ms ease; }
+.deck-profile:hover .deck-name { color: var(--color-action); }
+.deck-placeholder { font-family: var(--font-sans); font-weight: 400; font-size: .7rem; color: var(--color-muted); }
+.deck-role { margin-top: 3px; font-size: clamp(.72rem, 6.4cqi, .82rem); font-weight: 600; line-height: 1.3; color: #6b7d86; }
+
+/* Details: qualification, experience and location, left-aligned like the reference card. */
+.deck-qual { margin-top: 8px; font-size: clamp(.7rem, 6cqi, .76rem); line-height: 1.35; color: #7a8b93; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.deck-facts { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; font-size: clamp(.7rem, 6cqi, .78rem); line-height: 1.3; color: #5f727b; }
+.deck-facts li { display: flex; align-items: flex-start; gap: 6px; }
+.deck-facts svg { flex-shrink: 0; margin-top: 1px; color: var(--color-action); }
+
+/* Booking: a pill that opens WhatsApp with this dentist's name. */
+.deck-book { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; margin-top: auto; padding: 0 16px; border-radius: 999px; background: var(--color-action); color: #fff; font-size: clamp(.74rem, 6.6cqi, .84rem); font-weight: 600; white-space: nowrap; transition: background-color 200ms ease, translate 200ms var(--ease); }
+.deck-book:hover { background: #00557a; }
+.deck-book-short { display: none; }
+/* The button sits at the bottom of each card (margin-top: auto), so the three line up. */
+.deck-card > .deck-facts { margin-bottom: 14px; }
+
+/* Narrow cards (phones, and the 1024px layout): photo, name, role and a short "Book". */
+@container (max-width: 132px) {
+  .deck-qual, .deck-facts { display: none; }
+  .deck-card > .deck-profile { margin-bottom: 12px; }
+  .deck-book { align-self: stretch; padding: 0 10px; }
+  .deck-book-long { display: none; }
+  .deck-book-short { display: inline; }
+}
+@media (max-width: 639px) { .team-deck { --overlap: 8px; padding-inline: 0; } .deck-card { padding: 12px 10px; border-radius: 16px; } }
+/* From 1200px the floating WhatsApp and assistant buttons sit in the bottom-right corner
+   (about the last 96px of the screen). Keep the cards clear of them: move the row left by up
+   to 32px (more would run under the hover preview on the left) and take the rest off the
+   cards' width. Wider than about 1700px the page margin already leaves room, so both are 0. */
+@media (min-width: 1200px) {
+  .team-deck {
+    --fab-room: max(0px, 52px - max(0px, (100vw - 1600px) / 2));
+    position: relative;
+    left: calc(-1 * min(var(--fab-room), 32px));
+    padding-right: calc(4px + var(--fab-room) - min(var(--fab-room), 32px));
+  }
+}
+
+/* Once, shortly after the page opens: gather into a squared pile, pull cards up and down and
+   move the first card to the top like a shuffle, then deal back into place. */
+.team-deck.is-shuffling > li > .deck-card { animation: deck-shuffle 1500ms var(--ease) var(--delay) both; }
+/* No fill: once the shuffle ends, the stacking order is free again for hover. */
+.team-deck.is-shuffling > li:nth-child(1) { animation: deck-order-over 1500ms linear; }
+.team-deck.is-shuffling > li:nth-child(3) { animation: deck-order-under 1500ms linear; }
+@keyframes deck-shuffle {
+  0% { transform: none; }
+  30% { transform: translateX(var(--pile, 0px)) rotate(var(--pile-rot)); }
+  55% { transform: translate(var(--pile, 0px), var(--swing)) rotate(calc(var(--pile-rot) * -.5)); }
+  78% { transform: translateX(var(--pile, 0px)); }
+  100% { transform: none; }
+}
+@keyframes deck-order-over { 0%, 42% { z-index: 1; } 43%, 74% { z-index: 4; } 75%, 100% { z-index: 1; } }
+@keyframes deck-order-under { 0%, 42% { z-index: 3; } 43%, 74% { z-index: 0; } 75%, 100% { z-index: 3; } }
+@keyframes deck-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .team-deck, .team-deck.is-shuffling > li, .team-deck.is-shuffling > li > .deck-card { animation: none !important; }
+}
 
 /* The panel: a dark stage that wipes in from the list side. */
 .team-spotlight {
@@ -117,6 +195,6 @@
   .team-spotlight, .team-spotlight[data-open='true'] { clip-path: none; transition: opacity 1ms, visibility 0s; }
   .team-spotlight-inner::after { display: none; }
   .team-spotlight-portrait img, .team-spotlight-name > span, .team-spotlight-step { animation: none; }
-  .team-hero-copy, .team-hero nav li > a { transition: none; }
+  .team-hero-copy, .deck-card { transition: none; }
   .team-hero[data-spotlight='on'] .team-hero-copy { translate: none; filter: none; }
 }

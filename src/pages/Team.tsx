@@ -3,12 +3,17 @@ import ArchLine from '../components/ArchLine'
 import TeamSpotlight from '../components/TeamSpotlight'
 import BookingPanel from '../components/BookingPanel'
 import ClinicianProfile, { displayName } from '../components/ClinicianProfile'
-import { ArrowRight } from '../components/Icons'
-import { images } from '../config/site'
+import { Clock, Pin } from '../components/Icons'
+import { clinic, images } from '../config/site'
+import { buildWhatsAppUrl, clinicianMessage } from '../lib/whatsapp'
 import { visibleClinicians } from '../lib/clinicians'
 import './team.css'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { portraitImage } from '../lib/images'
+
+/** Short location for the dentist cards, e.g. "Galaxy Mall, Lahore". */
+const addressParts = clinic.address?.split(',').map((s) => s.trim()).filter(Boolean) ?? []
+const location = [addressParts.length > 1 ? addressParts[addressParts.length - 2] : addressParts[0], clinic.city].filter(Boolean).join(', ')
 
 export default function Team() {
   const team = visibleClinicians()
@@ -38,6 +43,23 @@ export default function Team() {
   }, [active])
   useEffect(() => () => window.clearTimeout(closeTimer.current), [])
   useEffect(() => { if (!canPreview) setActive(null) }, [canPreview])
+
+  // Dentist cards: a fanned hand of playing cards that shuffles once shortly after the page
+  // opens. Each card's distance to the middle card is measured so they gather into one pile,
+  // then deal back out. It starts and ends with the cards in place, so a pre-rendered page
+  // never flickers.
+  const deckRef = useRef<HTMLUListElement>(null)
+  const [shuffling, setShuffling] = useState(false)
+  useEffect(() => {
+    const deck = deckRef.current
+    if (!deck || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const cards = Array.from(deck.children) as HTMLElement[]
+    const middle = cards[Math.floor(cards.length / 2)]
+    const centre = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2
+    cards.forEach((li) => li.style.setProperty('--pile', `${Math.round(centre(middle) - centre(li))}px`))
+    const t = window.setTimeout(() => setShuffling(true), 650)
+    return () => window.clearTimeout(t)
+  }, [team.length])
 
   return (
     <>
@@ -98,58 +120,47 @@ export default function Team() {
                     </span>
                   </div>
 
-                  <ul className="flex flex-col gap-3.5 sm:gap-4">
+                  <ul ref={deckRef} className={`team-deck ${shuffling ? 'is-shuffling' : ''}`}>
                     {team.map((c, i) => {
-                      const floatClass = i === 0 ? 'animate-float-1' : i === 1 ? 'animate-float-2 lg:translate-x-3' : 'animate-float-3'
+                      const name = displayName(c, i)
+                      const booking = c.name ? buildWhatsAppUrl(clinicianMessage(c.name)) : null
                       return (
-                        <li key={c.id} className={`${floatClass} ${active === i ? 'is-active' : ''}`} onMouseEnter={() => openAt(i)}>
-                          <a
-                            href={`#${c.slug}`}
-                            onFocus={() => openAt(i)}
-                            onBlur={scheduleClose}
-                            className="group spotlight flex items-center gap-4 rounded-[16px] border border-line bg-surface/90 p-3 sm:p-3.5 shadow-[0_10px_26px_-10px_rgba(17,23,25,0.08)] backdrop-blur-md transition-all duration-300 hover:border-[#9fd4e7] hover:bg-surface hover:shadow-[0_18px_36px_-10px_rgba(0,107,145,0.18)] hover:-translate-y-0.5"
-                          >
-                            <span className="relative h-16 w-16 sm:h-[68px] sm:w-[68px] shrink-0 overflow-hidden rounded-[14px] bg-[#e4ebee] ring-2 ring-line/80 transition-all duration-300 group-hover:ring-action/40">
-                              {c.portrait ? (
-                                <img
-                                  {...portraitImage(c.portrait.src, '68px')}
-                                  alt={c.portraitAlt ?? `${displayName(c, i)} profile thumbnail`}
-                                  width={68}
-                                  height={68}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                              ) : (
-                                <span className="flex h-full w-full items-center justify-center font-serif text-lg font-bold text-muted">
-                                  {c.name ? c.name.charAt(0) : 'D'}
-                                </span>
-                              )}
-                            </span>
-
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="truncate font-serif text-[1.08rem] font-bold text-ink transition-colors group-hover:text-action">
-                                  {displayName(c, i)}
-                                </span>
-                                {c.placeholder && (
-                                  <span className="text-[0.8rem] font-normal text-muted">(placeholder)</span>
+                        <li key={c.id} className={active === i ? 'is-active' : undefined} onMouseEnter={() => openAt(i)}>
+                          <div className="spotlight deck-card">
+                            {/* Photo, name and role link to the full profile below. */}
+                            <a href={`#${c.slug}`} onFocus={() => openAt(i)} onBlur={scheduleClose} className="deck-profile">
+                              <span className="deck-photo">
+                                {c.portrait ? (
+                                  <img
+                                    {...portraitImage(c.portrait.src, '(min-width: 640px) 140px, 96px')}
+                                    alt={c.portraitAlt ?? `${name} profile photo`}
+                                    width={c.portrait.width}
+                                    height={c.portrait.height}
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <span className="deck-photo-initial" aria-hidden="true">{name.replace(/^Dr\.?\s*/i, '').charAt(0) || 'D'}</span>
                                 )}
-                              </div>
-                              <p className="mt-0.5 truncate text-[0.82rem] font-semibold text-action">
-                                {c.role}
-                              </p>
-                              <p className="data mt-0.5 truncate text-[0.76rem] text-muted">
-                                {c.qualifications?.[0] ?? 'Verified PMDC Registered'}
-                              </p>
-                            </div>
-
-                            <span
-                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pale text-action transition-all duration-200 group-hover:bg-action group-hover:text-white group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            >
-                              <ArrowRight size={16} />
-                            </span>
-                          </a>
+                              </span>
+                              <span className="deck-name">
+                                {name}
+                                {c.placeholder && <span className="deck-placeholder"> (placeholder)</span>}
+                              </span>
+                              <span className="deck-role">{c.role}</span>
+                            </a>
+                            {c.qualifications?.[0] && <p className="deck-qual">{c.qualifications[0]}</p>}
+                            <ul className="deck-facts">
+                              {c.experienceText && <li><Clock size={14} />{c.experienceText}</li>}
+                              {location && <li><Pin size={14} />{location}</li>}
+                            </ul>
+                            {booking && (
+                              <a href={booking} target="_blank" rel="noopener noreferrer" className="deck-book" onFocus={() => openAt(i)} onBlur={scheduleClose}>
+                                <span className="deck-book-long">Book appointment</span>
+                                <span className="deck-book-short" aria-hidden="true">Book</span>
+                                <span className="sr-only"> with {c.name} (opens WhatsApp in a new tab)</span>
+                              </a>
+                            )}
+                          </div>
                         </li>
                       )
                     })}
