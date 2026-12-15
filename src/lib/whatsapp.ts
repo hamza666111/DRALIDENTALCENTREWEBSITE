@@ -16,6 +16,12 @@ export function appointmentMessage(treatment?: string) {
   return `Hello ${clinic.name}, I would like to request an appointment${about}. Could you let me know which times may be available? Thank you.`
 }
 
+/** Short booking request for a treatment chosen from a patient concern. A request, never a confirmation. */
+export function bookingMessage(treatment: string, concern?: string) {
+  const why = concern ? ` My concern: ${concern.replace(/\.$/, '')}.` : ''
+  return `Hello ${clinic.name}, I would like to book an appointment for ${treatment}.${why} Could you let me know which times are available? Thank you.`
+}
+
 /** Request (never a confirmation) to see a named clinician. */
 export function clinicianMessage(name: string) {
   return `Hello ${clinic.name}, I would like to request an appointment with ${name}. Please let me know their availability.`

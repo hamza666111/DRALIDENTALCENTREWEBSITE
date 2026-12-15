@@ -6,7 +6,7 @@ import { clinic, getService, images, pricing, services, showPreviewNotices, type
 import { concerns, servicesPageFaqs, type Concern } from "../config/servicesPage"
 import { Link } from "../lib/router"
 import { srcSet } from "../lib/images"
-import { formatFee, formatFeeWithBasis, formatPrice } from "../lib/whatsapp"
+import { bookingMessage, formatFee, formatPrice } from "../lib/whatsapp"
 import "./services.css"
 import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
 
@@ -37,11 +37,23 @@ function ConcernCard({ concern: c }: { concern: Concern }) {
           if (!s) return null
           return (
             <li key={slug}>
-              <Link to={`/services/${s.slug}/`}>
+              <Link to={`/services/${s.slug}/`} className="services-concern-link" aria-label={`${s.name}: treatment details and fees`}>
                 <span className="services-concern-name"><NameWithArrow name={s.name} /></span>
                 <span className="services-concern-when">{when}</span>
-                <span className="services-concern-fee">{formatFeeWithBasis(s.fee)}</span>
               </Link>
+              <div className="services-concern-book">
+                <span className="services-concern-fee">
+                  {formatFee(s.fee)}
+                  {s.fee.amount !== null && s.fee.basis && <small>{s.fee.basis.toLowerCase()}</small>}
+                </span>
+                <WhatsAppCTA
+                  label="Book now"
+                  message={bookingMessage(s.name, c.title)}
+                  variant="secondary"
+                  iconSize={16}
+                  className="services-book-btn"
+                />
+              </div>
             </li>
           )
         })}

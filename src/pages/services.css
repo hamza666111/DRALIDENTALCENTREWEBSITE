@@ -93,13 +93,19 @@
 .services-concern-signs { margin-top: 10px; font-size: .92rem; }
 .services-concern-label { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e3edf2; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #00799c !important; }
 .services-concern ul { margin-top: 6px; }
-.services-concern li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; min-height: 44px; padding: 10px 12px; margin-inline: -12px; border-radius: 7px; transition: background-color 150ms ease; }
-.services-concern li a:hover { background: #f0f8fb; }
-.services-concern li + li a { border-top: 1px solid #eef4f7; border-radius: 0 0 7px 7px; }
+.services-concern ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-block: 12px; }
+.services-concern ul > li + li { border-top: 1px solid #eef4f7; }
+.services-concern-link { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 4px 8px; margin: -4px -8px; border-radius: 7px; transition: background-color 150ms ease; }
+.services-concern-link:hover { background: #f0f8fb; }
+.services-concern-link:hover .services-concern-name { text-decoration: underline; text-underline-offset: 3px; }
 .services-concern-name { font-weight: 600; color: #006b91; }
 .services-concern-name svg { display: inline; vertical-align: -2px; margin-left: 4px; }
-.services-concern-fee { grid-column: 2; grid-row: 1; align-self: start; padding-top: 2px; text-align: right; font-size: .85rem; font-weight: 600; color: #142c35; }
-.services-concern-when { grid-column: 1 / -1; font-size: .87rem; color: #526671; }
+.services-concern-when { font-size: .87rem; color: #526671; }
+.services-concern-book { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.services-concern-fee { font-size: .85rem; font-weight: 600; color: #142c35; text-align: right; white-space: nowrap; }
+.services-concern-fee small { display: block; font-size: .78rem; font-weight: 500; color: #526671; }
+.services-page .services-book-btn { min-height: 44px; padding: 8px 14px; gap: 6px; font-size: .82rem; border-color: #bfe0d0; background: #f1faf5; color: #0f6b45; white-space: nowrap; }
+.services-page .services-book-btn:hover { background: #e2f5ea; border-color: #1f9d63; }
 .services-concern-unsure { justify-content: center; gap: 4px; background: linear-gradient(135deg, #f2fafd, #e2f3fa); border-color: #cfe7f1; }
 .services-concern-unsure .btn { margin-top: 18px; width: fit-content; }
 
