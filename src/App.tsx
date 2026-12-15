@@ -7,6 +7,7 @@ import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
 import { getService, hasPublishedCases, hasReviews, pageLaunch, showPreviewNotices } from './config/site'
 import { useSeo } from './lib/useSeo'
+import { useSpotlight } from './lib/useSpotlight'
 import { matchRoute, RouterProvider, useRouter, type Route } from './lib/router'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
@@ -22,6 +23,7 @@ import ServiceDetail from './pages/ServiceDetail'
 import Services from './pages/Services'
 import InternationalClients from './pages/InternationalClients'
 import Videos from './pages/Videos'
+import './styles/chrome.css'
 
 /**
  * The assistant only appears to patients once a live backend is connected. Until then
@@ -56,6 +58,7 @@ function Shell() {
   const mainRef = useRef<HTMLElement>(null)
   const first = useRef(true)
   useSeo(route, path)
+  useSpotlight()
 
   useEffect(() => {
     if (first.current) { first.current = false; return }

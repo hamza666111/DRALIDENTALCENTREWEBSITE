@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import ArticleCard from '../components/ArticleCard'
 import Breadcrumbs from '../components/Breadcrumbs'
 import FAQAccordion from '../components/FAQAccordion'
 import { ArrowRight, Check, Minus } from '../components/Icons'
+import OpenStatus from '../components/OpenStatus'
 import Reveal from '../components/Reveal'
+import SectionNav from '../components/SectionNav'
 import ToothIllustration from '../components/ToothIllustration'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import ArchLine from '../components/ArchLine'
@@ -57,10 +59,10 @@ function SectionBody({ section: x }: { section: ContentSection }) {
       {items.length > 0 && x.style === 'myths' && (
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {items.map((it) => (
-            <li key={it.body} className="rounded-[12px] border border-line bg-surface p-5">
-              <p className="text-[0.8rem] font-bold uppercase tracking-[0.12em] text-[#9a3b2e]">Myth</p>
-              <p className="mt-1 font-serif text-xl leading-snug text-ink">{it.title}</p>
-              <p className="mt-4 text-[0.8rem] font-bold uppercase tracking-[0.12em] text-action">Fact</p>
+            <li key={it.body} className="myth-card spotlight lift rounded-[12px] border border-line bg-surface p-5">
+              <p className="data text-[0.75rem] uppercase tracking-[0.14em] text-[#9a3b2e]">Myth</p>
+              <p className="mt-1 font-serif text-xl leading-snug text-ink"><span className="myth-text">{it.title}</span></p>
+              <p className="data mt-4 text-[0.75rem] uppercase tracking-[0.14em] text-action">Fact</p>
               <p className="mt-1 text-[0.95rem] text-muted">{it.body}</p>
             </li>
           ))}
@@ -69,8 +71,8 @@ function SectionBody({ section: x }: { section: ContentSection }) {
       {items.length > 0 && x.style === 'numbered' && (
         <ol className="mt-8 grid gap-4 sm:grid-cols-2">
           {items.map((it, i) => (
-            <li key={it.body} className="flex gap-4 rounded-[12px] border border-line bg-surface p-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pale font-semibold text-action">{i + 1}</span>
+            <li key={it.body} className="numbered-card spotlight lift flex gap-4 rounded-[12px] border border-line bg-surface p-5">
+              <span className="data flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#cfe5ee] bg-pale text-[0.8rem] text-action">{String(i + 1).padStart(2, '0')}</span>
               <span>
                 {it.title && <span className="block font-semibold text-ink">{it.title}</span>}
                 <span className="mt-1 block text-[0.95rem] text-muted">{it.body}</span>
@@ -99,20 +101,21 @@ function SectionBody({ section: x }: { section: ContentSection }) {
 
 function FeeSummary({ s }: { s: Service }) {
   return (
-    <div className="rounded-[12px] border border-line bg-surface p-6 shadow-[0_20px_40px_-30px_rgba(17,23,25,0.35)]">
+    <div className="fee-summary rounded-[16px] border border-line bg-surface p-6 shadow-[0_24px_50px_-34px_rgba(10,34,48,0.45)]">
       <p className="font-serif text-2xl text-ink">Your treatment estimate</p>
       <dl className="mt-4 space-y-3 border-t border-line pt-4 text-[0.95rem]">
-        <div><dt className="text-muted">Fee</dt><dd className="text-lg font-semibold text-action">{formatFeeWithBasis(s.fee)}</dd></div>
+        <div><dt className="text-muted">Fee</dt><dd className="data text-lg text-action">{formatFeeWithBasis(s.fee)}</dd></div>
         {s.priceOptions?.length ? (
           <div>
             <dt className="text-muted">Options</dt>
-            <dd><ul className="mt-1 space-y-1">{s.priceOptions.map((o) => <li key={o.name} className="flex justify-between gap-3"><span className="text-ink">{o.name}</span><span className="shrink-0 font-medium text-ink">{formatPrice(o.amount)}</span></li>)}</ul></dd>
+            <dd><ul className="mt-1 space-y-1">{s.priceOptions.map((o) => <li key={o.name} className="flex justify-between gap-3"><span className="text-ink">{o.name}</span><span className="data shrink-0 text-ink">{formatPrice(o.amount)}</span></li>)}</ul></dd>
           </div>
         ) : null}
         {s.fee.amount === null && <div><dt className="text-muted">Pricing basis</dt><dd className="font-medium text-ink">{s.fee.basis ?? 'To be confirmed'}</dd></div>}
       </dl>
       <p className="mt-4 text-sm text-muted">Your exact fee is confirmed after a clinical assessment, before any treatment begins.</p>
       <div className="mt-5"><WhatsAppCTA full label="Discuss on WhatsApp" treatment={s.name} /></div>
+      <OpenStatus className="mt-4" />
     </div>
   )
 }
@@ -128,10 +131,10 @@ function ClinicPromise() {
   )
 }
 
-function Block({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children: ReactNode }) {
+function Block({ id, eyebrow, title, children, index }: { id: string; eyebrow: string; title: string; children: ReactNode; index?: number }) {
   return (
-    <Reveal as="section" id={id} className="scroll-mt-32 border-t border-line py-14 first:border-t-0 first:pt-0">
-      <p className="eyebrow mb-3">{eyebrow}</p>
+    <Reveal as="section" id={id} className="scroll-mt-14 border-t border-line py-14 first:border-t-0 first:pt-0">
+      {index ? <p className="section-index mb-4"><span>{String(index).padStart(2, '0')}</span>{eyebrow}</p> : <p className="eyebrow mb-3">{eyebrow}</p>}
       <h2 className="h2 max-w-[20ch] text-ink">{title}</h2>
       <div className="mt-6">{children}</div>
     </Reveal>
@@ -142,13 +145,15 @@ export default function ServiceDetail({ slug }: { slug: string }) {
   const s = getService(slug)
   if (!s) return <NotFound />
   const related = s.related.map(getService).filter(Boolean) as Service[]
-  const sections = pageSections(s)
+  const sections = useMemo(() => pageSections(s), [s])
+  const indexOf = (id: string) => sections.findIndex((x) => x.id === id) + 1
   const name = lowerName(s.name)
   const reading = s.articles.map(findVisibleArticle).filter((a) => !!a)
 
   return (
     <>
       <header className="relative overflow-hidden bg-gradient-to-b from-surface to-canvas">
+        <div className="aurora" aria-hidden />
         <ArchLine className="absolute -left-1/4 top-10 h-[420px] w-[150%] opacity-70" />
         <div className="shell relative">
           <div className="pt-4">
@@ -171,7 +176,10 @@ export default function ServiceDetail({ slug }: { slug: string }) {
                 </div>
               )}
               <p className="enter enter-3 mt-5 max-w-[44ch] text-muted">{s.intro}</p>
-              <div className="enter enter-4 mt-8"><WhatsAppCTA label="Book a WhatsApp consultation" treatment={s.name} arrow /></div>
+              <div className="enter enter-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <WhatsAppCTA label="Book a WhatsApp consultation" treatment={s.name} arrow />
+                {s.fee.amount !== null && <span className="data text-[0.92rem] text-action">{formatFeeWithBasis(s.fee)}</span>}
+              </div>
             </div>
             <div className="enter enter-3 col-span-4 flex flex-col items-center justify-center gap-4 md:col-span-8 lg:col-span-6">
               {s.image ? (
@@ -183,10 +191,10 @@ export default function ServiceDetail({ slug }: { slug: string }) {
                       width={s.imageWidth || 1200}
                       height={s.imageHeight || 900}
                       loading="lazy"
-                      className="zoom-img aspect-[4/3] w-full object-cover"
+                      className="zoom-img hero-img-in aspect-[4/3] w-full object-cover"
                     />
                   </div>
-                  <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-[8px] bg-surface/90 px-3 py-1.5 backdrop-blur-sm">
+                  <div className="glass absolute bottom-3 left-3 flex items-center gap-2 rounded-[10px] border border-white/70 px-3 py-1.5 shadow-[0_10px_30px_-16px_rgba(10,34,48,0.45)]">
                     <ToothIllustration variant={s.slug === 'dental-implants' ? 'implant' : s.category} className="h-6 w-6 text-brand" />
                     <span className="text-[0.75rem] font-medium text-ink">{s.name}</span>
                   </div>
@@ -200,14 +208,8 @@ export default function ServiceDetail({ slug }: { slug: string }) {
             </div>
           </div>
         </div>
-        <nav aria-label="On this page" className="relative border-y border-line bg-surface">
-          <ul className="shell flex gap-1 overflow-x-auto text-[0.9rem] font-medium [scrollbar-width:none]">
-            {sections.map((x) => (
-              <li key={x.id} className="shrink-0"><a href={`#${x.id}`} className="inline-flex min-h-[48px] items-center px-3 text-muted hover:text-action">{x.label}</a></li>
-            ))}
-          </ul>
-        </nav>
       </header>
+      <SectionNav sections={sections} />
 
       <div className="shell py-16">
         {showPreviewNotices && !s.confirmed && <div role="note" className="mb-12 rounded-[10px] border border-[#ecd9b4] bg-[#fdf6e9] px-5 py-4 text-[0.92rem] text-[#5c4a26]">
@@ -218,7 +220,7 @@ export default function ServiceDetail({ slug }: { slug: string }) {
         <div className="grid-layout gap-y-10">
           <div className="col-span-4 md:col-span-8 lg:col-span-8">
             {s.overview.length > 0 && (
-              <Block id="overview" eyebrow="Overview" title={`What ${isPlural(s.name) ? 'are' : 'is'} ${name}?`}>
+              <Block id="overview" index={indexOf('overview')} eyebrow="Overview" title={`What ${isPlural(s.name) ? 'are' : 'is'} ${name}?`}>
                 <div className="max-w-[62ch] space-y-4 text-muted">{s.overview.map((p) => <p key={p}>{p}</p>)}</div>
                 {s.highlights.length > 0 && (
                   <ul className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -234,19 +236,19 @@ export default function ServiceDetail({ slug }: { slug: string }) {
             )}
 
             {s.sections.map((x) => (
-              <Block key={x.id} id={x.id} eyebrow={navLabels[x.id] ?? s.name} title={x.title}>
+              <Block key={x.id} id={x.id} index={indexOf(x.id)} eyebrow={navLabels[x.id] ?? s.name} title={x.title}>
                 <SectionBody section={x} />
               </Block>
             ))}
 
             {s.suitability && (
-              <Block id="suitability" eyebrow="Is it right for you?" title={`Who is suitable for ${name}?`}>
+              <Block id="suitability" index={indexOf('suitability')} eyebrow="Is it right for you?" title={`Who is suitable for ${name}?`}>
                 <p className="max-w-[62ch] text-muted">{s.suitability}</p>
               </Block>
             )}
 
             {s.journey.length > 0 && (
-              <Block id="journey" eyebrow="The process" title={`What are the steps in the ${name} treatment process?`}>
+              <Block id="journey" index={indexOf('journey')} eyebrow="The process" title={`What are the steps in the ${name} treatment process?`}>
                 <p className="max-w-[60ch] text-muted">Every plan is tailored. The stages below are typical; timings vary between individuals and are discussed at your consultation.</p>
                 <ol className="relative mt-10 grid gap-8 md:grid-cols-3">
                   <span aria-hidden className="absolute left-0 right-0 top-[21px] hidden h-px bg-line md:block" />
@@ -261,18 +263,18 @@ export default function ServiceDetail({ slug }: { slug: string }) {
               </Block>
             )}
 
-            <Block id="fees" eyebrow="Fees & costs" title={`How much ${isPlural(s.name) ? 'do' : 'does'} ${name} cost?`}>
+            <Block id="fees" index={indexOf('fees')} eyebrow="Fees & costs" title={`How much ${isPlural(s.name) ? 'do' : 'does'} ${name} cost?`}>
               <p className="max-w-[60ch] text-muted">
                 {s.fee.amount !== null
-                  ? <>Our charges for {name}: <strong className="text-action">{formatFeeWithBasis(s.fee)}</strong>.</>
+                  ? <>Our charges for {name}: <strong className="data font-medium text-action">{formatFeeWithBasis(s.fee)}</strong>.</>
                   : <>Fee: <strong className="text-action">{formatFee(s.fee)}</strong>{s.fee.basis ? ` · ${s.fee.basis}` : ''}.</>}
               </p>
               {s.priceOptions?.length ? (
                 <ul className="mt-8 grid gap-4 md:grid-cols-3">
                   {s.priceOptions.map((o) => (
-                    <li key={o.name} className="flex flex-col rounded-[12px] border border-line bg-surface p-5">
+                    <li key={o.name} className="spotlight lift flex flex-col rounded-[14px] border border-line bg-surface p-5">
                       <h3 className="font-semibold text-ink">{o.name}</h3>
-                      <p className="mt-2 font-serif text-3xl text-action">{formatPrice(o.amount)}</p>
+                      <p className="data mt-3 text-[1.6rem] tracking-tight text-action">{formatPrice(o.amount)}</p>
                       <p className="text-sm text-muted">{o.basis.toLowerCase()}</p>
                       <p className="mt-3 text-[0.92rem] text-muted">{o.description}</p>
                     </li>
@@ -302,13 +304,13 @@ export default function ServiceDetail({ slug }: { slug: string }) {
             </Block>
 
             {s.aftercare.length > 0 && (
-              <Block id="aftercare" eyebrow="Aftercare" title={`What aftercare is recommended following ${name}?`}>
+              <Block id="aftercare" index={indexOf('aftercare')} eyebrow="Aftercare" title={`What aftercare is recommended following ${name}?`}>
                 <ul className="max-w-[62ch] space-y-3 text-muted">{s.aftercare.map((a) => <li key={a} className="flex gap-3"><span className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{a}</li>)}</ul>
               </Block>
             )}
 
             {s.faqs.length > 0 && (
-              <Block id="faqs" eyebrow="FAQs" title={`Frequently asked questions about ${name}`}>
+              <Block id="faqs" index={indexOf('faqs')} eyebrow="FAQs" title={`Frequently asked questions about ${name}`}>
                 <FAQAccordion items={s.faqs} />
               </Block>
             )}
@@ -317,7 +319,7 @@ export default function ServiceDetail({ slug }: { slug: string }) {
           </div>
 
           <aside className="col-span-4 hidden lg:col-span-4 lg:block" aria-label="Fee summary">
-            <div className="sticky top-28 space-y-6">
+            <div className="sticky top-36 space-y-6">
               <FeeSummary s={s} />
               <ClinicPromise />
             </div>
@@ -339,10 +341,10 @@ export default function ServiceDetail({ slug }: { slug: string }) {
           <Reveal as="section" className="mt-10 border-t border-line pt-14" aria-labelledby="related-title">
             <p className="eyebrow mb-3">Related treatments</p>
             <h2 id="related-title" className="h2 text-ink">You may also be interested in</h2>
-            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            <Reveal as="ul" bare className="stagger mt-8 grid gap-4 md:grid-cols-3">
               {related.map((r) => (
                 <li key={r.slug}>
-                  <Link to={`/services/${r.slug}/`} className="group flex h-full items-center gap-4 rounded-[12px] border border-line bg-surface p-4 transition-colors hover:bg-pale">
+                  <Link to={`/services/${r.slug}/`} className="group spotlight lift flex h-full items-center gap-4 rounded-[14px] border border-line bg-surface p-4">
                     <ToothIllustration variant={r.slug === 'dental-implants' ? 'implant' : r.category} className="h-16 w-16 shrink-0" />
                     <span className="flex-1">
                       <span className="block font-semibold text-ink">{r.name}</span>
@@ -352,7 +354,7 @@ export default function ServiceDetail({ slug }: { slug: string }) {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </Reveal>
         )}
 

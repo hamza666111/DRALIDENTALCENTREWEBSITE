@@ -1,0 +1,138 @@
+/* Site chrome: header, menu drawer, footer and the mobile booking bar.
+   Imported last in App.tsx so it can refine the older page-level rules. */
+
+/* Header links: an underline that draws in from the left; the current page keeps it. */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 9px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t2) var(--ease);
+}
+.nav-link:hover::after, .nav-link[aria-current='page']::after { transform: scaleX(1); }
+.site-header nav .nav-link { padding-inline: 12px; }
+
+/* Menu drawer: slides in, links follow one by one. */
+@keyframes drawer-in { from { translate: 100% 0; } }
+@keyframes scrim-in { from { opacity: 0; } }
+@keyframes link-in { from { opacity: 0; translate: 16px 0; } }
+.drawer { animation: drawer-in 420ms var(--ease) both; }
+.drawer nav { overflow-x: hidden; }
+.drawer-scrim { animation: scrim-in 300ms ease both; }
+.drawer-links > li { animation: link-in 520ms var(--ease) both; }
+.drawer-links > li:nth-child(1) { animation-delay: 80ms; }
+.drawer-links > li:nth-child(2) { animation-delay: 120ms; }
+.drawer-links > li:nth-child(3) { animation-delay: 160ms; }
+.drawer-links > li:nth-child(4) { animation-delay: 200ms; }
+.drawer-links > li:nth-child(5) { animation-delay: 240ms; }
+.drawer-links > li:nth-child(n+6) { animation-delay: 280ms; }
+
+/* Footer */
+.site-footer { background: radial-gradient(120% 80% at 85% 0%, #12323f 0%, var(--color-night) 55%); }
+.site-footer .footer-link { position: relative; transition: color var(--t1) ease, translate var(--t2) var(--ease); }
+.site-footer nav .footer-link:hover { translate: 4px 0; }
+.site-footer .footer-status { color: #9fb3bb; }
+.site-footer .footer-status[data-open='true'] { color: #bfe9d3; }
+.footer-wordmark {
+  margin: 56px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 11.5vw, 10.5rem);
+  line-height: .9;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 212, 216, .16);
+  background: linear-gradient(90deg, rgba(95, 212, 245, .22), rgba(201, 212, 216, .05) 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+}
+
+/* Mobile booking bar: a floating frosted bar rather than a slab across the screen. */
+@media (max-width: 1199px) {
+  .booking-bar.home-mobile-actions {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(5, 62, 85, .9);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 18px 40px -18px rgba(3, 25, 35, .65), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .booking-bar.home-mobile-actions a { min-height: 62px; border-right-color: rgba(255, 255, 255, .14); transition: background-color var(--t1) ease; }
+  .booking-bar.home-mobile-actions a:last-child { border-right: 0; }
+  .booking-bar.home-mobile-actions a:active { background: rgba(255, 255, 255, .1); }
+  .booking-bar.home-mobile-actions .mobile-whatsapp { background: linear-gradient(160deg, #0aa457, #007f3c); }
+  .booking-bar:not(.home-mobile-actions) {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 8px;
+    border: 1px solid rgba(214, 224, 227, .8);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px -20px rgba(10, 34, 48, .45);
+  }
+}
+
+/* ── Treatment pages ─────────────────────────────────────────────────── */
+
+/* Sticky "On this page" nav: the section being read gets a sliding underline. */
+.section-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 12px;
+  color: var(--color-muted);
+  transition: color var(--t1) ease;
+}
+.section-nav-link:hover { color: var(--color-action); }
+.section-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-action));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t2) var(--ease);
+}
+.section-nav-link[aria-current='location'] { color: var(--color-ink); }
+.section-nav-link[aria-current='location']::after { transform: scaleX(1); }
+
+/* Hero image settles in on load. */
+@keyframes hero-img-in { from { opacity: 0; scale: 1.06; } }
+.hero-img-in { animation: hero-img-in 1.2s var(--ease) both; }
+
+/* Myths: the myth is struck through as you hover; the text stays readable. */
+.myth-text {
+  background-image: linear-gradient(#c0584a, #c0584a);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 1.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 600ms var(--ease);
+}
+.myth-card:hover .myth-text { background-size: 100% 1.5px; }
+
+/* Estimate card: a hairline accent along the top. */
+.fee-summary { position: relative; overflow: hidden; }
+.fee-summary::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--color-accent), var(--color-glow), var(--color-action)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-img-in { animation: none; }
+  .myth-text { transition: none; }
+}

@@ -6,7 +6,8 @@
 .services-page h2 { font-size: clamp(2.2rem, 3.4vw, 3.35rem); }
 .services-page h3 { font-size: 1.65rem; }
 .services-page p { color: #526671; }
-.services-page .eyebrow { color: #007ca5; font-size: .8rem; letter-spacing: .18em; margin-bottom: 12px; }
+.services-page .eyebrow { color: #007ca5; margin-bottom: 12px; }
+.services-page .section-index { margin-bottom: 14px; }
 .services-page .btn { min-height: 48px; border-radius: 6px; }
 .services-page .btn-primary { background: linear-gradient(115deg, #0084aa, #006b91); }
 .services-page .btn-primary:hover { background: #005674; }
@@ -15,12 +16,14 @@
 .services-section { padding-block: 56px; }
 .services-section-heading { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 48px; margin-bottom: 26px; }
 .services-section-heading > p { max-width: 48ch; }
-.services-hero { background: linear-gradient(115deg, #fff, #edf8fc); }
+.services-hero { position: relative; overflow: hidden; background: linear-gradient(115deg, #fff, #edf8fc); }
+.services-hero > .services-shell { position: relative; }
 .services-hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 36px; align-items: center; padding-block: 36px; }
 .services-hero-grid > div { padding-block: 12px; }
 .services-lead { font-size: 1.08rem; max-width: 44ch; }
-.services-hero-grid .btn { margin-top: 24px; display: inline-flex; gap: 8px; align-items: center; }
-.services-hero-grid > div > .text-link { display: flex; width: fit-content; margin-top: 10px; }
+.services-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 28px; }
+.services-hero-status { margin-top: 22px; }
+
 .services-hero-image { position: relative; border-radius: 54% 0 8px 8px / 66% 0 8px 8px; overflow: hidden; background: #e8f3f6; }
 .services-hero-image img { width: 100%; aspect-ratio: 1.22; object-fit: cover; }
 .services-page figure figcaption { position: absolute; bottom: 10px; right: 10px; background: #fffffff2; border-radius: 4px; color: #425b68; font-size: .75rem; padding: 4px 8px; }
@@ -111,14 +114,6 @@
 
 /* Fee list */
 .services-fee-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-top: 8px; }
-.services-fee-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-block: 14px; border-bottom: 1px solid #cde7f1; }
-.services-fee-list li > div { min-width: 0; }
-.services-fee-list a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; font-weight: 600; color: #142c35; }
-.services-fee-list a:hover { color: #006b91; }
-.services-fee-list .services-fee-options { margin-top: 4px; }
-.services-fee-list .services-fee-options li { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; border: 0; font-size: .85rem; color: #526671; }
-.services-fee-list .services-fee-value { flex-shrink: 0; text-align: right; font-size: .95rem; font-weight: 700; color: #006b91; }
-.services-fee-value span { font-weight: 500; color: #526671; }
 .services-fee-footnote { margin-top: 22px; font-size: .9rem; max-width: 80ch; }
 @media (max-width: 1199px) {
   .services-concerns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -131,5 +126,90 @@
   .services-concern-art { height: 130px; margin: -4px -4px 16px; }
   .services-concern-unsure .btn { width: 100%; }
   .services-fee-list { grid-template-columns: 1fr; }
-  .services-fee-list li { gap: 14px; }
+}
+
+/* ── Refined visual layer ─────────────────────────────────────────────── */
+
+/* Hero */
+.services-page h1 em { font-style: italic; background: linear-gradient(100deg, #0a8fbf, #12a8d6 45%, #006b91); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+@keyframes hero-img-in { from { opacity: 0; scale: 1.06; } }
+@keyframes chip-in { from { opacity: 0; translate: 0 10px; } }
+.services-hero-image img { animation: hero-img-in 1.2s var(--ease) both; }
+.services-hero-chip { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 10px 30px -16px rgba(10, 34, 48, .45); font-size: .82rem; font-weight: 600; color: #142c35; animation: chip-in 700ms var(--ease) 500ms both; }
+.services-hero-chip .data { color: #006b91; }
+.services-hero-chip-sep { width: 1px; height: 14px; background: #b9d6e1; }
+
+/* Concern cards */
+.services-concern { border-color: #e1edf2; transition: transform var(--t2) var(--ease), box-shadow var(--t2) var(--ease), border-color var(--t2) ease; }
+.services-concern:hover { border-color: #c4e2ed; }
+.services-concern-art { position: relative; overflow: hidden; }
+.services-concern-art::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(7, 136, 184, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(7, 136, 184, .07) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(circle at 50% 50%, #000, transparent 75%); opacity: .6; transition: opacity var(--t2) ease; }
+.services-concern:hover .services-concern-art::before { opacity: 1; }
+.services-concern-art svg { position: relative; transition: scale var(--t3) var(--ease); }
+.services-concern:hover .services-concern-art svg { scale: 1.05; }
+.services-concern-label { font-family: var(--font-mono); font-weight: 500 !important; letter-spacing: .12em !important; }
+.services-concern-fee { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.01em; }
+
+/* Illustrations come alive on hover (individual transform properties, so the SVG's own
+   positioning is kept). */
+.services-concern svg :is(.ci-zap, .ci-sparkle, .ci-drip, .ci-pulse, .ci-fall) { transform-box: fill-box; transform-origin: center; }
+@keyframes ci-zap { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .35; scale: .8; } }
+@keyframes ci-twinkle { 0%, 100% { opacity: 1; scale: 1; rotate: 0deg; } 50% { opacity: .45; scale: .6; rotate: 45deg; } }
+@keyframes ci-drip { 0% { translate: 0 0; opacity: 1; } 80% { translate: 0 6px; opacity: 0; } 100% { translate: 0 0; opacity: 0; } }
+@keyframes ci-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes ci-fall { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 2px 4px; rotate: 14deg; } }
+@keyframes ci-dash { to { stroke-dashoffset: -16; } }
+.services-concern:hover .ci-zap { animation: ci-zap 900ms ease-in-out infinite; }
+.services-concern:hover .ci-sparkle { animation: ci-twinkle 1.4s ease-in-out infinite; }
+.services-concern:hover .ci-sparkle:nth-of-type(2n) { animation-delay: -.7s; }
+.services-concern:hover .ci-drip { animation: ci-drip 1.6s ease-in infinite; }
+.services-concern:hover .ci-pulse { animation: ci-pulse 1s ease-in-out infinite; }
+.services-concern:hover .ci-fall { animation: ci-fall 1.2s var(--ease) infinite; }
+.services-concern:hover .ci-dash { animation: ci-dash 1s linear infinite; }
+.ci-stain { transition: opacity var(--t3) var(--ease); }
+.services-concern:hover .ci-stain { opacity: .8; }
+
+/* Fee list as a clean price sheet: name, dotted leader, price. */
+.services-fee-list { display: block; columns: 2; column-gap: 56px; }
+.services-fee-list > li { display: block; padding: 0; border-bottom: 1px solid #cde7f1; break-inside: avoid; }
+@media (max-width: 767px) { .services-fee-list { columns: 1; } }
+.services-fee-row { display: flex; align-items: baseline; gap: 12px; min-height: 56px; padding: 16px 10px; margin-inline: -10px; border-radius: 8px; color: #142c35; transition: background-color var(--t2) ease; }
+.services-fee-row:hover { background: rgba(255, 255, 255, .7); }
+.services-fee-name { font-weight: 600; transition: color var(--t1) ease; }
+.services-fee-row:hover .services-fee-name { color: #006b91; }
+.services-fee-leader { flex: 1; min-width: 24px; border-bottom: 1px dotted #9cc8d8; translate: 0 -4px; }
+.services-fee-value { font-size: .92rem; font-weight: 500; color: #006b91; text-align: right; }
+.services-fee-value small { font-family: var(--font-sans); font-size: .8rem; color: #526671; }
+.services-fee-arrow { flex-shrink: 0; align-self: center; color: #006b91; opacity: 0; translate: -6px 0; transition: opacity var(--t2) ease, translate var(--t2) var(--ease); }
+.services-fee-row:hover .services-fee-arrow { opacity: 1; translate: 0 0; }
+.services-fee-list .services-fee-options { margin: -6px 0 12px; padding-left: 14px; border-left: 1px solid #cde7f1; }
+.services-fee-list .services-fee-options li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; font-size: .85rem; color: #526671; }
+.services-fee-list .services-fee-options .data { color: #142c35; }
+
+/* FAQ rows */
+.services-faq .services-shell > div > div { transition: border-color var(--t2) ease, background-color var(--t2) ease; }
+.services-faq .services-shell > div > div:hover { border-color: #b9dbe7; background: #fbfdfe; }
+
+/* Directions card and closing band */
+.services-directions { transition: transform var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
+.services-directions:hover { transform: translateY(-3px); box-shadow: 0 26px 50px -30px rgba(10, 34, 48, .35); }
+.services-closing { position: relative; overflow: hidden; }
+.services-closing::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); translate: -100% 0; animation: closing-sheen 7s var(--ease) 1s infinite; pointer-events: none; }
+@keyframes closing-sheen { 0%, 60% { translate: -100% 0; } 100% { translate: 100% 0; } }
+.services-closing > div { position: relative; z-index: 1; }
+
+@media (max-width: 767px) {
+  .services-concern ul > li { grid-template-columns: 1fr; gap: 10px; }
+  .services-concern-book { flex-direction: row; align-items: center; justify-content: space-between; }
+  .services-concern-fee { text-align: left; }
+  .services-concern-fee small { display: inline; margin-left: 4px; }
+  .services-hero-actions .btn { width: 100%; }
+  .services-hero-chip { left: 10px; bottom: 10px; padding: 8px 12px; font-size: .78rem; }
+  .services-fee-row { flex-wrap: wrap; }
+  .services-fee-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .services-concern:hover .services-concern-art svg { scale: 1; }
+  .services-closing::after { display: none; }
+  .services-concern svg * { animation: none !important; }
 }

@@ -21,6 +21,7 @@ function Incisor({ x, y, s = 1, r = 0, fill = '#fff', d = INCISOR, dashed = fals
     <path
       d={d}
       transform={`translate(${x} ${y}) scale(${s}) rotate(${r} 12.5 19)`}
+      className={dashed ? 'ci-dash' : undefined}
       fill={dashed ? 'none' : fill}
       {...line}
       {...(dashed ? { strokeDasharray: '4 4', opacity: 0.6 } : {})}
@@ -32,15 +33,15 @@ const Gum = ({ y = 12, h = 24, fill = GUM }: { y?: number; h?: number; fill?: st
 
 /** Short jagged "pain" mark. */
 const Zap = ({ x, y, flip = false }: { x: number; y: number; flip?: boolean }) => (
-  <path d="M0 0l7 4-5 3 7 5" transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} fill="none" stroke={PAIN} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  <path className="ci-zap" d="M0 0l7 4-5 3 7 5" transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} fill="none" stroke={PAIN} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 )
 
 const Sparkle = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
-  <path d="M0-7l1.8 5.2L7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8z" transform={`translate(${x} ${y}) scale(${s})`} fill={BLUE} />
+  <path className="ci-sparkle" d="M0-7l1.8 5.2L7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8z" transform={`translate(${x} ${y}) scale(${s})`} fill={BLUE} />
 )
 
 const Drop = ({ x, y }: { x: number; y: number }) => (
-  <path d="M0 0c2 3 3.5 5 3.5 6.8a3.5 3.5 0 0 1-7 0C-3.5 5-2 3 0 0z" transform={`translate(${x} ${y})`} fill="#D84B3F" />
+  <path className="ci-drip" d="M0 0c2 3 3.5 5 3.5 6.8a3.5 3.5 0 0 1-7 0C-3.5 5-2 3 0 0z" transform={`translate(${x} ${y})`} fill="#D84B3F" />
 )
 
 const drawings: Record<string, React.ReactNode> = {
@@ -63,7 +64,7 @@ const drawings: Record<string, React.ReactNode> = {
       <path d={MOLAR} transform="translate(41 12) scale(.62)" fill="#fff" {...line} />
       <path d={MOLAR} transform="translate(124 80) rotate(-55) translate(-37 -36.5) scale(.62)" fill="#fff" {...line} />
       <rect x="6" y="42" width="148" height="10" rx="5" fill={GUM_SORE} opacity=".85" />
-      <path d="M101 60q4 4 2 10M106 56q6 6 3 15" fill="none" stroke={PAIN} strokeWidth="2" strokeLinecap="round" />
+      <path className="ci-pulse" d="M101 60q4 4 2 10M106 56q6 6 3 15" fill="none" stroke={PAIN} strokeWidth="2" strokeLinecap="round" />
     </>
   ),
   // A front tooth with its corner broken off and a crack line, beside healthy neighbours.
@@ -74,7 +75,7 @@ const drawings: Record<string, React.ReactNode> = {
       <Incisor x={106} y={24} s={1.35} />
       <Incisor x={58} y={20} s={1.7} d={INCISOR_CHIPPED} />
       <path d="M72 28l3 11-3 8 3 10" fill="none" stroke={BLUE} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M0 0l6 1.5 1.5 6-5.5 2.5-4-4z" transform="translate(104 94) rotate(18)" fill="#fff" {...line} />
+      <path className="ci-fall" d="M0 0l6 1.5 1.5 6-5.5 2.5-4-4z" transform="translate(104 94) rotate(18)" fill="#fff" {...line} />
     </>
   ),
   // Red, swollen gums with drops of blood between the teeth.
@@ -96,7 +97,7 @@ const drawings: Record<string, React.ReactNode> = {
       <Incisor x={28} y={24} s={1.35} fill="#F3E2AC" />
       <Incisor x={65} y={24} s={1.35} fill="#F3E2AC" />
       <Incisor x={102} y={24} s={1.35} fill="#F3E2AC" />
-      <g fill="#A8773F" opacity=".55">
+      <g className="ci-stain" fill="#A8773F" opacity=".55">
         <ellipse cx="45" cy="34" rx="9" ry="4" />
         <ellipse cx="82" cy="35" rx="10" ry="4.5" />
         <ellipse cx="119" cy="34" rx="8" ry="4" />
@@ -114,7 +115,7 @@ const drawings: Record<string, React.ReactNode> = {
       <Incisor x={58} y={28} s={1.05} r={-6} />
       <Incisor x={100} y={31} s={1.05} r={6} />
       <Incisor x={124} y={36} s={1.05} r={-12} />
-      <path d="M88 92h12M91 89l-3 3 3 3M97 89l3 3-3 3" fill="none" stroke={BLUE} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="ci-pulse" d="M88 92h12M91 89l-3 3 3 3M97 89l3 3-3 3" fill="none" stroke={BLUE} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
   // A row of teeth with one missing, shown as a dashed outline.
@@ -134,7 +135,7 @@ const drawings: Record<string, React.ReactNode> = {
       <path d="M22 44C50 36 110 36 138 44 124 96 36 96 22 44z" fill="#EFA3A0" />
       <path d="M32 50C60 45 100 45 128 50 114 82 46 82 32 50z" fill="#fff" {...line} />
       <path d="M36 62c26 6 62 6 88 0M50 47.5v15M64 46.5v17M80 46v18M96 46.5v17M110 47.5v15" fill="none" stroke={BLUE} strokeWidth="1.1" strokeLinecap="round" opacity=".7" />
-      <path d="M72 52l3-3 3 3-3 4z" fill="#8FDBF5" stroke={BLUE} strokeWidth="1" strokeLinejoin="round" />
+      <path className="ci-sparkle" d="M72 52l3-3 3 3-3 4z" fill="#8FDBF5" stroke={BLUE} strokeWidth="1" strokeLinejoin="round" />
       <Sparkle x={140} y={24} />
       <Sparkle x={22} y={26} s={0.7} />
       <Sparkle x={128} y={92} s={0.6} />

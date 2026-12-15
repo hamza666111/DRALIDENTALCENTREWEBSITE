@@ -5,6 +5,7 @@ import { buildWhatsAppUrl } from '../lib/whatsapp'
 import ArchLine from './ArchLine'
 import { Clock, Facebook, Instagram, Mail, Phone, Pin, WhatsApp } from './Icons'
 import Logo from './Logo'
+import OpenStatus from './OpenStatus'
 import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
 
 const pending = <span className="text-[#8a9aa1]">To be confirmed</span>
@@ -23,7 +24,7 @@ function FooterGroup({ title, children }: { title: string; children: ReactNode }
 
 export default function SiteFooter() {
   const address = [clinic.address, clinic.city, clinic.postcode].filter(Boolean).join(', ')
-  const linkCls = 'inline-flex min-h-[44px] items-center text-[#c9d4d8] hover:text-white hover:underline'
+  const linkCls = 'footer-link inline-flex min-h-[44px] items-center text-[#c9d4d8] hover:text-white'
   return (
     <footer className="site-footer relative overflow-hidden bg-night text-[0.92rem] text-[#c9d4d8]">
       <ArchLine className="absolute -right-1/4 -top-10 h-72 w-[90%] opacity-20" stroke="#5f7d88" />
@@ -104,13 +105,17 @@ export default function SiteFooter() {
               <li className="flex items-center gap-3"><Mail size={18} className="shrink-0 text-white/80" />{clinic.email ? <a className="inline-flex min-h-[44px] items-center break-all underline decoration-line hover:text-white hover:decoration-white transition-colors duration-150" href={`mailto:${clinic.email}`}>{clinic.email}</a> : <span>Email: {pending}</span>}</li>
               <li className="flex gap-3"><Clock size={18} className="mt-1 shrink-0" />
                 {clinic.openingHours ? (
-                  <ul>{clinic.openingHours.map((h) => <li key={h.days}>{h.days}: {h.hours}</li>)}</ul>
+                  <div>
+                    <ul className="data text-[0.85rem]">{clinic.openingHours.map((h) => <li key={h.days}>{h.days}: {h.hours}</li>)}</ul>
+                    <OpenStatus className="footer-status mt-2" />
+                  </div>
                 ) : <span>Opening hours: {pending}</span>}
               </li>
             </ul>
           </div></FooterGroup>
         </div>
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-[0.82rem] md:flex-row md:items-center md:justify-between">
+        <p className="footer-wordmark" aria-hidden>{clinic.name}</p>
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-6 text-[0.82rem] md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {clinic.name}. All rights reserved.</p>
           <ul className="flex gap-6 min-[1200px]:pr-20">
             <li><Link className={linkCls} to="/privacy/">Privacy policy</Link></li>

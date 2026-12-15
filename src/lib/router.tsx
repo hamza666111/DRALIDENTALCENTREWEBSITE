@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { createContext, useCallback, useContext, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 
 export const normalize = (p: string) => (p.endsWith('/') ? p : `${p}/`)
@@ -15,12 +16,16 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
   const navigate = useCallback((to: string) => {
     const [p, hash] = to.split('#')
-    window.history.pushState({}, '', to)
-    setPath(normalize(p || '/'))
-    requestAnimationFrame(() => {
+    const go = () => {
+      window.history.pushState({}, '', to)
+      flushSync(() => setPath(normalize(p || '/')))
       if (hash) document.getElementById(hash)?.scrollIntoView()
       else window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-    })
+    }
+    // Crossfade between pages where the browser supports it, unless motion is reduced.
+    if (typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(go)
+    } else go()
   }, [])
 
   return <Ctx.Provider value={{ path, navigate }}>{children}</Ctx.Provider>

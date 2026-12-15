@@ -4,6 +4,7 @@ import { clinic, navItems } from '../config/site'
 import { isActive, Link, useRouter } from '../lib/router'
 import { Close, Clock, Menu, Pin } from './Icons'
 import Logo from './Logo'
+import OpenStatus from './OpenStatus'
 import WhatsAppCTA from './WhatsAppCTA'
 
 export default function SiteHeader() {
@@ -57,7 +58,7 @@ export default function SiteHeader() {
   }, [open])
 
   return (
-    <header className={`site-header sticky top-0 z-40 border-b bg-surface/95 backdrop-blur-sm transition-shadow duration-300 ${scrolled ? 'border-line shadow-[0_6px_24px_-12px_rgba(17,23,25,0.18)]' : 'border-transparent'}`}>
+    <header className={`site-header glass sticky top-0 z-40 border-b transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-line/80 shadow-[0_10px_30px_-18px_rgba(10,34,48,0.28)]' : 'border-transparent'}`}>
       {path === '/' && <div className="site-header-top"><span><Pin size={12} />{clinic.city}</span>{clinic.openingHours?.map(h => <span key={h.days}><Clock size={12} />{h.days} · {h.hours}</span>)}</div>}
       <div className="shell flex h-[72px] items-center justify-between gap-6">
         <Link to="/" className="inline-flex min-h-[44px] items-center shrink-0" aria-label={`${clinic.name} home`}>
@@ -69,7 +70,7 @@ export default function SiteHeader() {
               const active = isActive(path, n.to)
               return (
                 <li key={n.to}>
-                  <Link to={n.to} aria-current={active ? 'page' : undefined} className={`relative inline-flex min-h-[44px] items-center px-3 text-[0.92rem] font-medium transition-colors hover:text-action ${active ? 'text-action after:absolute after:inset-x-3 after:bottom-2 after:h-px after:bg-action' : 'text-ink'}`}>
+                  <Link to={n.to} aria-current={active ? 'page' : undefined} className={`nav-link relative inline-flex min-h-[44px] items-center px-3 text-[0.92rem] font-medium transition-colors hover:text-action ${active ? 'text-action' : 'text-ink'}`}>
                     {n.label}
                   </Link>
                 </li>
@@ -77,7 +78,8 @@ export default function SiteHeader() {
             })}
           </ul>
         </nav>
-        <div className="hidden min-[1400px]:block">
+        <div className="hidden items-center gap-5 min-[1400px]:flex">
+          <OpenStatus />
           {path === '/' ? <a href="#home-booking" className="btn btn-primary header-booking">Request appointment</a> : <WhatsAppCTA label="Book appointment" showIcon={false} />}
         </div>
         <button ref={toggleRef} type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-ink hover:bg-pale min-[1400px]:hidden" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
@@ -86,11 +88,13 @@ export default function SiteHeader() {
         </button>
       </div>
 
+      {(path.startsWith('/services/') && path !== '/services/') || (path.startsWith('/blog/') && path !== '/blog/') ? <span className="read-progress" aria-hidden /> : null}
+
       {/* Portal: the header's backdrop-filter would otherwise trap this fixed overlay inside the 72px header. */}
       {open && createPortal(
         <div className="fixed inset-0 z-[65] min-[1400px]:hidden">
-          <div className="absolute inset-0 bg-ink/30" onClick={() => setOpen(false)} aria-hidden />
-          <div ref={drawerRef} id="mobile-nav" role="dialog" aria-modal="true" aria-label="Site menu" className="enter absolute right-0 top-0 flex h-full w-[min(88vw,380px)] flex-col bg-surface px-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-2xl">
+          <div className="drawer-scrim absolute inset-0 bg-ink/30 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
+          <div ref={drawerRef} id="mobile-nav" role="dialog" aria-modal="true" aria-label="Site menu" className="drawer absolute right-0 top-0 flex h-full w-[min(88vw,380px)] flex-col bg-surface px-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-2xl">
             <div className="flex h-[72px] items-center justify-between">
               <Logo />
               <button type="button" onClick={() => setOpen(false)} className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] hover:bg-pale">
@@ -99,13 +103,13 @@ export default function SiteHeader() {
               </button>
             </div>
             <nav aria-label="Main" className="mt-4 flex-1 overflow-y-auto">
-              <ul>
-                {navItems.map((n) => {
+              <ul className="drawer-links">
+                {navItems.map((n, i) => {
                   const active = isActive(path, n.to)
                   return (
                     <li key={n.to} className="border-b border-line">
-                      <Link to={n.to} aria-current={active ? 'page' : undefined} className={`flex min-h-[56px] items-center justify-between font-serif text-[1.7rem] ${active ? 'text-action' : 'text-ink'}`}>
-                        {n.label}
+                      <Link to={n.to} aria-current={active ? 'page' : undefined} className={`group flex min-h-[60px] items-center justify-between font-serif text-[1.8rem] transition-colors hover:text-action ${active ? 'text-action' : 'text-ink'}`}>
+                        <span className="flex items-baseline gap-4"><span className="data text-[0.72rem] text-muted" aria-hidden>{String(i + 1).padStart(2, '0')}</span>{n.label}</span>
                         {active && <span className="h-1.5 w-1.5 rounded-full bg-action" aria-hidden />}
                       </Link>
                     </li>
@@ -113,6 +117,7 @@ export default function SiteHeader() {
                 })}
               </ul>
             </nav>
+            <OpenStatus className="mb-4" />
             <WhatsAppCTA full label="Book appointment" showIcon={false} />
           </div>
         </div>,
