@@ -4,6 +4,8 @@ import Reveal from '../components/Reveal'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { getService, hasPublishedCases, hasReviews, integrations, resultCases, resultReviews, showPreviewNotices, type CaseStudy, type Review } from '../config/site'
 import { Link } from '../lib/router'
+import { useActiveSection } from '../lib/useActiveSection'
+import { visibleClinicians } from '../lib/clinicians'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { bookingMessage } from '../lib/whatsapp'
 import BookingBand from '../components/BookingBand'
@@ -12,13 +14,17 @@ import './results.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** Before/after comparison: drag (or use arrow keys on) the handle. Never moves by itself. */
-export function Compare({ c, compact = false }: { c: CaseStudy; compact?: boolean }) {
+/**
+ * Before/after comparison: drag (or use arrow keys on) the handle. Never moves by itself.
+ * `hint` shows a "Drag to compare" label until the slider is first moved.
+ */
+export function Compare({ c, compact = false, hint = false }: { c: CaseStudy; compact?: boolean; hint?: boolean }) {
   const [pos, setPos] = useState(50)
+  const [moved, setMoved] = useState(false)
   const id = useId()
-  useEffect(() => setPos(50), [c.id])
+  useEffect(() => { setPos(50); setMoved(false) }, [c.id])
   const side = (src: string, label: string) =>
-    src ? <img src={src} alt={`${c.title}: ${label.toLowerCase()} treatment`} draggable={false} style={label === 'Before' && c.sampleBeforeFilter ? { filter: c.sampleBeforeFilter } : undefined} /> : <span className={`rs-ph rs-ph-${label.toLowerCase()}`} aria-hidden><span className="data">{label} photo</span></span>
+    src ? <img src={src} alt={`${c.title}: ${label.toLowerCase()} treatment`} draggable={false} loading="lazy" decoding="async" style={label === 'Before' && c.sampleBeforeFilter ? { filter: c.sampleBeforeFilter } : undefined} /> : <span className={`rs-ph rs-ph-${label.toLowerCase()}`} aria-hidden><span className="data">{label} photo</span></span>
   return (
     <div className={`rs-compare ${compact ? 'is-compact' : ''}`} style={{ ['--pos' as string]: `${pos}%` }}>
       <div className="rs-layer">{side(c.after, 'After')}</div>
@@ -26,9 +32,115 @@ export function Compare({ c, compact = false }: { c: CaseStudy; compact?: boolea
       <span className="rs-divider" aria-hidden><span className="rs-knob"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg></span></span>
       <span className="rs-tag rs-tag-before data" aria-hidden>Before</span>
       <span className="rs-tag rs-tag-after data" aria-hidden>After</span>
+      {hint && <span className={`rs-hint ${moved ? 'is-gone' : ''}`} aria-hidden>Drag to compare</span>}
       <label htmlFor={id} className="sr-only">Compare before and after for {c.title}</label>
-      <input id={id} type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} aria-valuetext={`${pos}% before photo shown`} />
+      <input id={id} type="range" min={0} max={100} value={pos} onChange={(e) => { setPos(Number(e.target.value)); setMoved(true) }} aria-valuetext={`${pos}% before photo shown`} />
     </div>
+  )
+}
+
+/** One case in the gallery: the comparison, then "Treatment, case n", the title, a note and the dentist. */
+function CaseCard({ c, n, treatment }: { c: CaseStudy; n: number; treatment: string }) {
+  const dentist = c.clinician ? visibleClinicians().find((d) => d.name === c.clinician) : undefined
+  return (
+    <article className="rs-case" aria-labelledby={`case-${c.id}`}>
+      <Compare c={c} hint />
+      <div className="rs-case-body">
+        <p className="rs-case-no data">{treatment} · Case {n}{showPreviewNotices && !hasPublishedCases && <span className="rs-case-sample">Sample</span>}</p>
+        <h4 id={`case-${c.id}`}>{c.title}</h4>
+        {c.summary && <p className="rs-case-note">{c.summary}</p>}
+        {c.clinician && (dentist ? <Link to={`/team/#${dentist.slug}`} className="rs-case-by">Treated by {c.clinician}</Link> : <p className="rs-case-by">Treated by {c.clinician}</p>)}
+      </div>
+    </article>
+  )
+}
+
+/**
+ * Before-and-after gallery: a sticky "Find your treatment" bar that tracks the section being
+ * read, then one numbered section per treatment with a grid of cases, the consent note and a
+ * way to ask about that treatment.
+ */
+function Transformations({ cases }: { cases: CaseStudy[] }) {
+  const groups = useMemo(() => {
+    const order = Array.from(new Set(cases.map((c) => c.treatment)))
+    return order.map((slug) => {
+      const svc = getService(slug)
+      return { slug, id: `cases-${slug}`, name: svc?.name ?? slug, summary: svc?.summary ?? '', svc, items: cases.filter((c) => c.treatment === slug) }
+    })
+  }, [cases])
+  const active = useActiveSection(groups.map((g) => g.id), 220)
+  const barRef = useRef<HTMLUListElement>(null)
+
+  // Keep the active chip in view in the bar (it scrolls sideways on small screens).
+  useEffect(() => {
+    const bar = barRef.current
+    const chip = bar?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!bar || !chip) return
+    const left = chip.offsetLeft - bar.clientWidth / 2 + chip.offsetWidth / 2
+    bar.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [active])
+
+  // /results/?treatment=<slug> opens at that treatment.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('treatment')
+    if (t) document.getElementById(`cases-${t}`)?.scrollIntoView()
+  }, [])
+
+  return (
+    <section id="transformations" className="rs-gallery" aria-labelledby="transform-title">
+      {groups.length > 1 && (
+        <nav className="rs-findbar" aria-label="Find your treatment">
+          <div className="shell rs-findbar-inner">
+            <p className="data" aria-hidden>Find your treatment</p>
+            <ul ref={barRef}>
+              {groups.map((g) => (
+                <li key={g.slug}>
+                  <a href={`#${g.id}`} aria-current={active === g.id ? 'true' : undefined}>
+                    {g.name} <span className="data">{g.items.length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      )}
+
+      <Reveal className="shell rs-gallery-intro">
+        <div>
+          <p className="section-index"><span>01</span>Transformations</p>
+          <h2 id="transform-title">Browse before-and-after cases.</h2>
+        </div>
+        <div className="rs-gallery-help">
+          <p>Every photo here is shared with the patient’s written permission. Results vary from person to person.</p>
+          <p className="data">Drag the slider to compare. On a keyboard, use the arrow keys.</p>
+        </div>
+      </Reveal>
+
+      {groups.map((g, gi) => (
+        <section key={g.slug} id={g.id} className="rs-treatment" aria-labelledby={`${g.id}-title`}>
+          <div className="shell">
+            <header className="rs-treatment-head">
+              <span className="rs-treatment-no" aria-hidden>{pad(gi + 1)}</span>
+              <div>
+                <h3 id={`${g.id}-title`}>{g.name}</h3>
+                {g.summary && <p>{g.summary}</p>}
+              </div>
+              <span className="rs-treatment-count data">{g.items.length} {g.items.length === 1 ? 'case' : 'cases'}</span>
+            </header>
+            <Reveal as="ul" bare className="rs-case-grid stagger">
+              {g.items.map((c, k) => <li key={c.id}><CaseCard c={c} n={k + 1} treatment={g.name} /></li>)}
+            </Reveal>
+            <footer className="rs-treatment-foot">
+              <p>Photographs shared with the patient’s written permission.</p>
+              <div className="rs-treatment-actions">
+                {g.svc && <Link to={`/services/${g.svc.slug}/`} className="text-link">{g.name}: details and fees <ArrowRight size={16} /></Link>}
+                <WhatsAppCTA label={`Ask about ${g.name}`} message={bookingMessage(g.name)} />
+              </div>
+            </footer>
+          </div>
+        </section>
+      ))}
+    </section>
   )
 }
 
@@ -132,27 +244,9 @@ function AllReviews({ items }: { items: Review[] }) {
 }
 
 export default function Results() {
-  const raw = resultCases()
+  const cases = resultCases()
   const reviewList = resultReviews()
-  // Cases grouped by treatment (in order of first appearance), so a treatment's cases sit together.
-  const order = useMemo(() => Array.from(new Set(raw.map((c) => c.treatment))), [raw])
-  const all = useMemo(() => order.flatMap((t) => raw.filter((c) => c.treatment === t)), [raw, order])
-  const treatments = useMemo(() => order.map(getService).filter((s) => !!s), [order])
-  const countFor = (slug: string) => all.filter((c) => c.treatment === slug).length
-  const initialT = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('treatment')
-  const [filter, setFilter] = useState<string>(initialT && all.some((c) => c.treatment === initialT) ? initialT : 'all')
-  const list = filter === 'all' ? all : all.filter((c) => c.treatment === filter)
-  const [index, setIndex] = useState(0)
-  useEffect(() => setIndex(0), [filter])
-  const c = list[index] ?? list[0]
-  const svc = c ? getService(c.treatment) : undefined
-  const go = (d: number) => setIndex((i) => (i + d + list.length) % list.length)
-  // "Case 2 of 3" within the current case's treatment.
-  const siblings = c ? all.filter((x) => x.treatment === c.treatment) : []
-  const caseNo = c ? siblings.findIndex((x) => x.id === c.id) + 1 : 0
-  const groups = order
-    .map((t) => ({ slug: t, name: getService(t)?.name ?? t, items: list.map((x, i) => ({ x, i })).filter(({ x }) => x.treatment === t) }))
-    .filter((g) => g.items.length > 0)
+  const c = cases[0]
   const preview = showPreviewNotices && (!hasPublishedCases || !hasReviews)
 
   return (
@@ -171,66 +265,9 @@ export default function Results() {
             </p>
           )}
         </div>
-
-        {c && (
-          <section id="transformations" className="shell relative rs-gallery" aria-labelledby="transform-title">
-            <div className="rs-gallery-head">
-              <h2 id="transform-title" className="section-index"><span>01</span>Transformations</h2>
-              {treatments.length > 1 && (
-                <div role="group" aria-label="Filter by treatment" className="rs-filters">
-                  <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All <span className="data">{all.length}</span></button>
-                  {treatments.map((s) => <button key={s!.slug} type="button" aria-pressed={filter === s!.slug} onClick={() => setFilter(s!.slug)}>{s!.name} <span className="data">{countFor(s!.slug)}</span></button>)}
-                </div>
-              )}
-            </div>
-
-            <div className="rs-stage">
-              <div className="rs-stage-compare" key={c.id}><Compare c={c} /></div>
-              <aside className="rs-info" key={`info-${c.id}`}>
-                <p className="rs-count data">{pad(index + 1)} / {pad(list.length)}</p>
-                <h3>{c.title}</h3>
-                {svc && <p className="rs-treat data">{svc.name}{siblings.length > 1 ? ` · case ${caseNo} of ${siblings.length}` : ''}</p>}
-                {c.summary && <p className="rs-summary">{c.summary}</p>}
-                {c.clinician && <p className="rs-by">Treated by {c.clinician}</p>}
-                <div className="rs-actions">
-                  {svc && <WhatsAppCTA label={`Ask about ${svc.name}`} message={bookingMessage(svc.name)} variant="light" />}
-                  {svc && <Link to={`/services/${svc.slug}/`} className="rs-more">Treatment details <ArrowRight size={16} /></Link>}
-                </div>
-                {list.length > 1 && (
-                  <div className="rs-nav">
-                    <button type="button" onClick={() => go(-1)} aria-label="Previous case"><ArrowRight size={18} style={{ rotate: '180deg' }} /></button>
-                    <button type="button" onClick={() => go(1)} aria-label="Next case"><ArrowRight size={18} /></button>
-                  </div>
-                )}
-                <p className="rs-consent">Shared with patient consent. Results vary from person to person.</p>
-              </aside>
-            </div>
-
-            {list.length > 1 && (
-              <div className="rs-thumbs" role="group" aria-label="All cases, grouped by treatment">
-                {groups.map((g) => (
-                  <div key={g.slug} className="rs-thumb-group">
-                    <p className="rs-group-label">{g.name} <span className="data">{g.items.length}</span></p>
-                    <ul>
-                      {g.items.map(({ x, i }, k) => (
-                        <li key={x.id}>
-                          <button type="button" aria-current={i === index ? 'true' : undefined} onClick={() => setIndex(i)} aria-label={`${g.name}, case ${k + 1} of ${g.items.length}`}>
-                            <span className="rs-thumb-img" aria-hidden>
-                              {x.before ? <img src={x.before} alt="" style={x.sampleBeforeFilter ? { filter: x.sampleBeforeFilter } : undefined} /> : <span className="rs-ph rs-ph-before" />}
-                              {x.after ? <img src={x.after} alt="" /> : <span className="rs-ph rs-ph-after" />}
-                              <span className="rs-thumb-no data">{pad(k + 1)}</span>
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
       </header>
+
+      {c && <Transformations cases={cases} />}
 
       {reviewList.length > 0 && (
         <section id="reviews" className="rv-section" aria-labelledby="reviews-title">

@@ -233,7 +233,7 @@
 /* ── Pre-rendered pages ──────────────────────────────────────────────
    The first page arrives as finished HTML. When the app takes over it renders the same page
    again, so entrance animations are skipped on that first view to avoid a flicker. */
-html[data-prerendered] :is(.enter, .hero-img-in, .services-hero-image img, .services-hero-chip, .home-hero-chip, .rs-stage-compare, .rs-info) { animation: none !important; }
+html[data-prerendered] :is(.enter, .hero-img-in, .services-hero-image img, .services-hero-chip, .home-hero-chip) { animation: none !important; }
 /* Desktop shows the concern explorer once the app loads; keep the space instead of the phone tiles. */
 @media (min-width: 1024px) { html[data-prerendered] .cx-tiles { visibility: hidden; min-height: 560px; } }
 
