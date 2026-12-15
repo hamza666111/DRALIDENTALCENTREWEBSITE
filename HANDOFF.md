@@ -2,7 +2,7 @@
 
 Read this file before changing anything. It explains what the site is, how it is built, where
 everything lives, the rules the owner has set, what has changed, and what is still open.
-Last updated: 16 December 2026 (latest commit on branch `services-redesign-ux-fixes`).
+Last updated: 16 December 2026 (`main` on GitHub: `hamza666111/DRALIDENTALCENTREWEBSITE`).
 
 ---
 
@@ -16,14 +16,14 @@ Last updated: 16 December 2026 (latest commit on branch `services-redesign-ux-fi
 | Dentists | Dr. Ali Azhar (founder), Dr. Maria Khan (braces and clear aligners), Dr. Usman Tariq (dental surgeon, oral and maxillofacial surgery) |
 | Stack | React 19, TypeScript 5.9 (strict), Vite 8, Tailwind CSS v4, no UI or animation libraries |
 | Rendering | Every public page is pre-rendered to static HTML at build time; the React app then takes over in the browser |
-| Branch | `services-redesign-ux-fixes` (local only, see rules) |
+| Repository | GitHub `hamza666111/DRALIDENTALCENTREWEBSITE`, branch `main` (see rules) |
 | Status | Design, content, prices and pages are done. Waiting on real reviews, before/after cases, videos, articles, clinic photos and the live domain |
 
 ---
 
 ## 2. Ground rules (set by the owner; follow them)
 
-1. **Keep the project local.** Do not push, merge, open pull requests, deploy or publish anything. Commit locally only when the owner asks.
+1. **Git: commit and push only when the owner asks.** The site lives on GitHub (`hamza666111/DRALIDENTALCENTREWEBSITE`, branch `main`). Never force-push or rewrite `main` without the owner's say-so, and don't open pull requests, deploy or publish anything unless asked. (On 16 December 2026 the owner replaced the earlier GitHub `main`, which had a separate history with an admin workspace; a copy is kept only on the owner's PC as local branch `backup/github-main-before-replace`.)
 2. **No emojis anywhere on the website.**
 3. **Clinic content is real and must stay word for word.** Doctors' details, treatments, descriptions and prices in `src/config/site.ts` were supplied by the clinic. Only cosmetic edits (capitalisation, punctuation, headings) are allowed.
 4. **Never invent facts.** That means no fake reviews, patients, before/after results, statistics, credentials or claims. Figures about other countries (International page) must have a published source in `src/config/international.ts`.
@@ -278,7 +278,11 @@ As soon as real reviews, cases or videos exist, the samples disappear and the me
 | `bcf2390` | Results gallery fits one screen; cases grouped by treatment |
 | `354c1ea` | Pre-rendering, code splitting, self-hosted fonts, 3 KB logo, WebP portraits, Blog gating, indexing gated on the domain, copy and alt text fixes |
 | `2bcc9d5` | Audit fixes: robots/sitemap without a domain, shorter titles and descriptions, noscript heading, small text and tap targets, this guide |
-| (next commit) | 96 Google reviews; 5.0 Google rating badge (Home hero, info bar, Results); Home reviews band after treatments; full review list on Results; menu label "Results / Reviews" |
+| `64a8236` | 96 Google reviews; 5.0 Google rating badge (info bar, Results); Home reviews band after treatments; full review list on Results; menu label "Results / Reviews" |
+| `65cfa41` | Team page: dentists as profile cards (photo, details, Book appointment) that shuffle in, kept clear of the floating buttons |
+| `09338ac` | Results gallery rebuilt as numbered treatment sections with a sticky "Find your treatment" bar and case cards |
+| `39f571a` | Google rating badge removed from the Home hero |
+| (next commit) | Guide updated: the site is on GitHub `main`; push only when the owner asks |
 
 ---
 
