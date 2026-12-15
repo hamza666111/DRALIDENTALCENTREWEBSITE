@@ -1,5 +1,5 @@
 import { servicesPageFaqs } from '../config/servicesPage'
-import { articleBodies, clinic, getService, hasPublishedCases, hasReviews, pricing, seo, services, showDrafts } from '../config/site'
+import { articleBodies, clinic, getService, hasResults, hasVideos, pricing, seo, services, showDrafts } from '../config/site'
 import { findVisibleArticle } from './articles'
 import { publishedClinicians } from './clinicians'
 import type { Route } from './router'
@@ -66,15 +66,20 @@ const pages: Record<string, { title: string; description: string; crumb?: string
     description: 'Toothache, stained teeth, gaps or a missing tooth? Find your concern, see the treatments that can help and their fees in PKR, then book on WhatsApp.',
     crumb: 'Services',
   },
-  work: {
-    title: `Before & After Dental Smile Case Studies | ${clinic.name}`,
-    description: 'Explore documented before-and-after smile results from consented patients. Learn about tailored treatment options and schedule your smile evaluation.',
-    crumb: 'Our work',
+  results: {
+    title: `Before & After Results and Patient Reviews | ${clinic.name}`,
+    description: 'See before-and-after dental transformations shared with patient consent, and read what patients say about Dr Ali Dental Centre on Google.',
+    crumb: 'Results & reviews',
   },
-  reviews: {
-    title: `Verified Patient Reviews & Experiences | ${clinic.name}`,
-    description: 'Read authentic, verified patient reviews. Discover how our gentle clinicians help patients feel relaxed, supported, and confident in care.',
-    crumb: 'Reviews',
+  'international-clients': {
+    title: `Dental Treatment in Lahore for Overseas Pakistanis | ${clinic.name}`,
+    description: 'Visiting Pakistan from the UK, USA, Canada, the Gulf or Australia? Plan your dental treatment around your trip home, with clear PKR fees and modern care in Lahore.',
+    crumb: 'International clients',
+  },
+  videos: {
+    title: `Dental Videos, Tips & Reels | ${clinic.name}`,
+    description: 'Short videos explaining dental treatments, everyday oral-care tips and reels from Dr Ali Dental Centre in Lahore.',
+    crumb: 'Videos',
   },
   team: {
     title: `Meet Our Qualified Dentists & Care Team | ${clinic.name}`,
@@ -174,10 +179,16 @@ export function metaFor(route: Route, path: string): Meta {
   const homeCrumb = { name: 'Home', path: '/' }
   let m = pages[route.name] ?? pages.notFound
   let crumbs = m.crumb ? [homeCrumb, { name: m.crumb, path }] : []
-  const unfinished = route.name === 'international-clients' || route.name === 'videos'
-    || (route.name === 'work' && !hasPublishedCases) || (route.name === 'reviews' && !hasReviews)
-  // Empty /work/ and /reviews/ render the not-found view in production, so match its title.
-  if (((route.name === 'work' && !hasPublishedCases) || (route.name === 'reviews' && !hasReviews)) && !showDrafts) {
+  const isResults = route.name === 'results' || route.name === 'work' || route.name === 'reviews'
+  if (isResults) {
+    m = pages.results
+    crumbs = [homeCrumb, { name: pages.results.crumb!, path: '/results/' }]
+  }
+  const empty = (isResults && !hasResults) || (route.name === 'videos' && !hasVideos)
+  // /work/ and /reviews/ are older addresses: never indexed, the canonical page is /results/.
+  const unfinished = empty || route.name === 'work' || route.name === 'reviews'
+  // Empty pages render the not-found view in production, so match its title.
+  if (empty && !showDrafts) {
     m = pages.notFound
     crumbs = []
   }
@@ -389,8 +400,9 @@ export function getSitemapEntries(): SitemapEntry[] {
   entries.push({ loc: absolute('/services/'), lastmod: today, changefreq: 'weekly', priority: '0.9' })
   entries.push({ loc: absolute('/contact/'), lastmod: today, changefreq: 'monthly', priority: '0.8' })
   entries.push({ loc: absolute('/blog/'), lastmod: today, changefreq: 'weekly', priority: '0.8' })
-  if (hasPublishedCases) entries.push({ loc: absolute('/work/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
-  if (hasReviews) entries.push({ loc: absolute('/reviews/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
+  if (hasResults) entries.push({ loc: absolute('/results/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
+  entries.push({ loc: absolute('/international-clients/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
+  if (hasVideos) entries.push({ loc: absolute('/videos/'), lastmod: today, changefreq: 'weekly', priority: '0.6' })
   entries.push({ loc: absolute('/team/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
   entries.push({ loc: absolute('/about/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
 

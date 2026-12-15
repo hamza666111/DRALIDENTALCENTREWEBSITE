@@ -3,6 +3,7 @@
  * Every value that has not been verified by the clinic is null or flagged
  * as unconfirmed. Presentation components read from here only.
  */
+import { sampleCases, sampleReviews, sampleVideos } from './previewSamples'
 
 export type Category = 'preventive' | 'restorative' | 'cosmetic'
 
@@ -1123,24 +1124,63 @@ export const clinicians: Clinician[] = [
 
 export interface Review {
   author: string
+  /** Where the review was posted, e.g. 'Google'. */
   source: string
+  /** As shown on the source, e.g. '2026-11-02' or 'November 2026'. */
   date: string
+  /** The review text exactly as posted (it may be shortened on the page, never reworded). */
   text: string
+  /** Link to the review or the clinic's review page. */
   url: string | null
+  /** Star rating given by the reviewer (1–5), if the source shows one. */
+  rating?: number
 }
-/** Only genuine, attributable reviews. No scores are shown until real data exists. */
+/**
+ * Only genuine, attributable reviews, copied word for word from their source (for example
+ * the clinic's Google Business profile). No scores are shown until real data exists.
+ */
 export const reviews: Review[] = []
 
 export interface CaseStudy {
+  /** Stable id for links, e.g. 'veneers-001'. */
+  id: string
   title: string
+  /** Service slug, e.g. 'veneers'. Links the case to its treatment page. */
   treatment: string
-  clinician: string
+  clinician: string | null
+  /** Only true with documented patient consent to publish the photographs. */
   consentConfirmed: boolean
+  /** Photos in /public, same framing and size for before and after. */
   before: string
   after: string
+  /** Optional short factual note, e.g. 'Composite veneers on four front teeth, one visit.' */
+  summary?: string
 }
 /** Only cases with documented patient consent. */
 export const cases: CaseStudy[] = []
+
+/**
+ * Videos for the Videos page and treatment pages. Any shape works: set `aspect` to the
+ * video's width ÷ height (16/9 landscape, 9/16 reels, 1, 4/5…).
+ * - youtube: the video id from its URL (youtube.com/watch?v=ID or youtube.com/shorts/ID)
+ * - file: an MP4 in /public/videos, e.g. '/videos/aligners.mp4', ideally with a poster image
+ * - instagram: the reel's URL; shown as a poster that opens Instagram
+ */
+export interface Video {
+  id: string
+  title: string
+  description?: string
+  kind: 'informational' | 'awareness' | 'reel'
+  source: { type: 'youtube'; id: string } | { type: 'file'; src: string } | { type: 'instagram'; url: string }
+  aspect: number
+  /** Cover image; YouTube videos fall back to YouTube's own thumbnail. */
+  poster?: string
+  /** Service slugs the video relates to; it also appears on those treatment pages. */
+  treatments: string[]
+  published: boolean
+  date?: string
+}
+export const videos: Video[] = []
 
 export interface Article {
   slug: string
@@ -1234,22 +1274,33 @@ export const articles: Article[] = [
 export const getArticle = (slug: string) => articles.find((a) => a.slug === slug)
 
 /** Enable each navigation entry only after its page has been completed and approved. */
-export const pageLaunch = { internationalClients: false, videos: false }
+export const pageLaunch = { internationalClients: true }
 
-/** /work/ and /reviews/ go live (menu, sitemap, indexing) only once they have real content. */
+/** Results and Videos go live (menu, sitemap, indexing) only once they have real content. */
 export const hasPublishedCases = cases.some((c) => c.consentConfirmed)
 export const hasReviews = reviews.length > 0
+export const hasResults = hasPublishedCases || hasReviews
+export const publishedVideos = videos.filter((v) => v.published)
+export const hasVideos = publishedVideos.length > 0
+
+/** Real content, or labelled samples in development builds so the layouts can be reviewed. */
+export const resultCases = (): CaseStudy[] => (hasPublishedCases ? cases.filter((c) => c.consentConfirmed) : showPreviewNotices ? sampleCases : [])
+export const resultReviews = (): Review[] => (hasReviews ? reviews : showPreviewNotices ? sampleReviews : [])
+export const galleryVideos = (): Video[] => (hasVideos ? publishedVideos : showPreviewNotices ? sampleVideos : [])
+
+/** Development build (local preview). Same test as showPreviewNotices, which is declared further down. */
+const isDevPreview = import.meta.env?.DEV === true
 
 export const navItems = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services/' },
-  // Shown only once there is real content, so the menu never leads to an empty page.
-  ...(hasPublishedCases ? [{ label: 'Our work', to: '/work/' }] : []),
-  ...(hasReviews ? [{ label: 'Reviews', to: '/reviews/' }] : []),
+  // On the live site these appear only once there is real content, so the menu never leads to
+  // an empty page. While previewing locally (development builds) they always show.
+  ...(hasResults || isDevPreview ? [{ label: 'Results', to: '/results/' }] : []),
+  ...(pageLaunch.internationalClients ? [{ label: 'International', to: '/international-clients/' }] : []),
   { label: 'Team', to: '/team/' },
   { label: 'About', to: '/about/' },
-  ...(pageLaunch.internationalClients ? [{ label: 'International Clients', to: '/international-clients/' }] : []),
-  ...(pageLaunch.videos ? [{ label: 'Videos', to: '/videos/' }] : []),
+  ...(hasVideos || isDevPreview ? [{ label: 'Videos', to: '/videos/' }] : []),
   { label: 'Blog', to: '/blog/' },
   { label: 'Contact', to: '/contact/' },
 ]
@@ -1262,6 +1313,8 @@ export const integrations = {
   reviewSubmitUrl: null as string | null,
   /** Verified summary score, only if supplied with its source. */
   reviewSummary: null as { score: number; count: number; source: string; url: string } | null,
+  /** The clinic's Google reviews page, for "Read all reviews on Google". */
+  googleReviewsUrl: null as string | null,
   /** Endpoint that accepts appointment-request POSTs (JSON). null = no backend connected. */
   appointmentEndpoint: null as string | null,
   /** External directions link (e.g. Google Maps URL) for the verified address. */

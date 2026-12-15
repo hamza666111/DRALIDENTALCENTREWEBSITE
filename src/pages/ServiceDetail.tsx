@@ -9,7 +9,9 @@ import SectionNav from '../components/SectionNav'
 import ToothIllustration from '../components/ToothIllustration'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import ArchLine from '../components/ArchLine'
-import { clinicPromise, getService, pricing, showPreviewNotices, type ContentSection, type Service } from '../config/site'
+import { clinicPromise, galleryVideos, getService, pricing, resultCases, showPreviewNotices, type ContentSection, type Service } from '../config/site'
+import VideoGallery from '../components/VideoGallery'
+import { Compare } from './Results'
 import { Link } from '../lib/router'
 import { findVisibleArticle } from '../lib/articles'
 import { cliniciansForService } from '../lib/clinicians'
@@ -46,6 +48,8 @@ function pageSections(s: Service) {
     ...(s.suitability ? [{ id: 'suitability', label: 'Suitability' }] : []),
     ...(s.journey.length ? [{ id: 'journey', label: 'Treatment journey' }] : []),
     { id: 'fees', label: 'Fees' },
+    ...(resultCases().some((c) => c.treatment === s.slug) ? [{ id: 'results', label: 'Results' }] : []),
+    ...(galleryVideos().some((v) => v.treatments.includes(s.slug)) ? [{ id: 'videos', label: 'Videos' }] : []),
     ...(s.aftercare.length ? [{ id: 'aftercare', label: 'Aftercare' }] : []),
     ...(s.faqs.length ? [{ id: 'faqs', label: 'FAQs' }] : []),
   ]
@@ -302,6 +306,34 @@ export default function ServiceDetail({ slug }: { slug: string }) {
               )}
               <p className="mt-6 max-w-[62ch] text-[0.92rem] text-muted">{pricing.note}</p>
             </Block>
+
+            {(() => {
+              const mine = resultCases().filter((c) => c.treatment === s.slug)
+              return mine.length > 0 ? (
+                <Block id="results" index={indexOf('results')} eyebrow="Results" title={`Before and after: ${name}`}>
+                  <div className={`grid gap-6 ${mine.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                    {mine.slice(0, 2).map((c) => (
+                      <figure key={c.id}>
+                        <Compare c={c} compact />
+                        <figcaption className="mt-3 text-[0.92rem] text-muted"><strong className="font-semibold text-ink">{c.title}</strong>{c.summary ? ` · ${c.summary}` : ''}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                  <p className="mt-4 text-[0.85rem] text-muted">Shared with patient consent. Results vary from person to person.</p>
+                  <Link to={`/results/?treatment=${s.slug}`} className="text-link mt-1">See all results <ArrowRight size={16} /></Link>
+                </Block>
+              ) : null
+            })()}
+
+            {(() => {
+              const mine = galleryVideos().filter((v) => v.treatments.includes(s.slug))
+              return mine.length > 0 ? (
+                <Block id="videos" index={indexOf('videos')} eyebrow="Videos" title={`Videos about ${name}`}>
+                  <VideoGallery items={mine.slice(0, 4)} showTreatments={false} />
+                  <Link to="/videos/" className="text-link">More videos <ArrowRight size={16} /></Link>
+                </Block>
+              ) : null
+            })()}
 
             {s.aftercare.length > 0 && (
               <Block id="aftercare" index={indexOf('aftercare')} eyebrow="Aftercare" title={`What aftercare is recommended following ${name}?`}>

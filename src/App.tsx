@@ -5,14 +5,13 @@ import ChatWidget from './chat/ChatWidget'
 import { chatConfig } from './config/chat'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
-import { getService, hasPublishedCases, hasReviews, pageLaunch, showPreviewNotices } from './config/site'
+import { getService, hasResults, hasVideos, pageLaunch, showPreviewNotices } from './config/site'
 import { useSeo } from './lib/useSeo'
 import { useSpotlight } from './lib/useSpotlight'
 import { matchRoute, RouterProvider, useRouter, type Route } from './lib/router'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
-import Work from './pages/Work'
-import Reviews from './pages/Reviews'
+import Results from './pages/Results'
 import About from './pages/About'
 import Team from './pages/Team'
 import Blog from './pages/Blog'
@@ -37,12 +36,14 @@ function Page({ route }: { route: Route }) {
     case 'services': return <Services />
     case 'service': return <ServiceDetail slug={route.slug} />
     // Empty pages stay viewable for review in development only.
-    case 'work': return hasPublishedCases || showPreviewNotices ? <Work /> : <NotFound />
-    case 'reviews': return hasReviews || showPreviewNotices ? <Reviews /> : <NotFound />
+    // /work/ and /reviews/ are older addresses for the combined Results page.
+    case 'results':
+    case 'work':
+    case 'reviews': return hasResults || showPreviewNotices ? <Results /> : <NotFound />
     case 'team': return <Team />
     case 'about': return <About />
     case 'international-clients': return pageLaunch.internationalClients ? <InternationalClients /> : <NotFound />
-    case 'videos': return pageLaunch.videos ? <Videos /> : <NotFound />
+    case 'videos': return hasVideos || showPreviewNotices ? <Videos /> : <NotFound />
     case 'blog': return <Blog />
     case 'article': return <Article slug={route.slug} />
     case 'contact': return <Contact />

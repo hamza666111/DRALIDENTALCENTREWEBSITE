@@ -558,7 +558,7 @@ export default function Home() {
                   />
                   <p>
                     Results vary.{" "}
-                    <Link to="/work/" className="text-link">
+                    <Link to="/results/" className="text-link">
                       View cases <ArrowRight size={16} />
                     </Link>
                   </p>
@@ -566,7 +566,7 @@ export default function Home() {
               ))}
             </div>
             {reviews.length > 0 && (
-              <Link to="/reviews/" className="text-link">
+              <Link to="/results/" className="text-link">
                 Read patient reviews <ArrowRight size={16} />
               </Link>
             )}
