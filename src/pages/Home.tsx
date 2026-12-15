@@ -87,7 +87,7 @@ const faqs = [
     answer:
       "Contact the clinic on WhatsApp to discuss your needs and preferred dates before planning your visit.",
   },
-  { question: "How are treatment fees confirmed?", answer: pricing.note },
+  { question: "How are treatment fees confirmed?", answer: `Our fees are listed in PKR on the Services page. ${pricing.note}` },
 ]
 function Directions() {
   return clinic.mapUrl ? (

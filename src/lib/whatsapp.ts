@@ -21,8 +21,21 @@ export function clinicianMessage(name: string) {
   return `Hello ${clinic.name}, I would like to request an appointment with ${name}. Please let me know their availability.`
 }
 
+/** e.g. "PKR 12,000". Written out rather than locale-formatted so it always matches the clinic's price list. */
+export function formatPrice(amount: number): string {
+  return `${pricing.currency ?? ''} ${amount.toLocaleString('en-US')}`.trim()
+}
+
+/** "PKR 3,500 – 7,000", "From PKR 10,000", "PKR 12,000", or "Fee to be confirmed". */
 export function formatFee(fee: Fee): string {
   if (fee.amount === null || !pricing.currency) return 'Fee to be confirmed'
-  const value = new Intl.NumberFormat(undefined, { style: 'currency', currency: pricing.currency, maximumFractionDigits: 0 }).format(fee.amount)
-  return fee.from ? `From ${value}` : value
+  const low = formatPrice(fee.amount)
+  if (fee.max && fee.max > fee.amount) return `${low} – ${fee.max.toLocaleString('en-US')}`
+  return fee.from ? `From ${low}` : low
+}
+
+/** Fee with its unit, e.g. "PKR 12,000 per tooth". */
+export function formatFeeWithBasis(fee: Fee): string {
+  const value = formatFee(fee)
+  return fee.amount !== null && fee.basis ? `${value} ${fee.basis.toLowerCase()}` : value
 }

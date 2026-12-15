@@ -62,8 +62,8 @@ const pages: Record<string, { title: string; description: string; crumb?: string
     description: 'Modern dentistry with gentle care in Lahore. Explore scaling & polishing, dental implants, clear aligners, RCT, transparent fees, and book on WhatsApp.',
   },
   services: {
-    title: `Dental Treatments & Transparent Fee Guide | ${clinic.name}`,
-    description: 'Compare dental treatments across preventive, restorative, and cosmetic care. Review transparent fee estimates, inclusions, and book consultations.',
+    title: `Dental Treatments & Fees in Lahore | ${clinic.name}`,
+    description: 'Toothache, stained teeth, gaps or a missing tooth? Find your concern, see the treatments that can help and their fees in PKR, then book on WhatsApp.',
     crumb: 'Services',
   },
   work: {
@@ -127,7 +127,7 @@ function getOrganizationLd(): object {
     logo: absolute(clinic.logo.src || '/favicon.svg'),
     image: absolute(seo.socialImage || '/og-image.jpg'),
     description: seo.defaultDescription,
-    priceRange: pricing.currency ? `${pricing.currency} $$` : '$$',
+    priceRange: clinicPriceRange(),
     medicalSpecialty: 'Dentistry',
     currenciesAccepted: pricing.currency || 'USD',
   }
@@ -158,6 +158,13 @@ function getOrganizationLd(): object {
   }
 
   return org
+}
+
+/** e.g. "PKR 3,500 – 250,000", from the lowest and highest published treatment fees. */
+function clinicPriceRange(): string {
+  const amounts = services.flatMap((x) => [x.fee.amount, x.fee.max ?? null]).filter((n): n is number => typeof n === 'number')
+  if (!pricing.currency || amounts.length === 0) return '$$'
+  return `${pricing.currency} ${Math.min(...amounts).toLocaleString('en-US')} – ${Math.max(...amounts).toLocaleString('en-US')}`
 }
 
 /**
@@ -214,14 +221,16 @@ export function metaFor(route: Route, path: string): Meta {
       }
 
       if (s.fee.amount !== null || s.fee.basis) {
+        const range = s.fee.amount !== null && s.fee.max && s.fee.max > s.fee.amount
         procedureLd.offers = {
           '@type': 'Offer',
           priceCurrency: pricing.currency || 'USD',
-          ...(s.fee.amount !== null ? { price: s.fee.amount } : {}),
+          ...(s.fee.amount !== null && !range ? { price: s.fee.amount } : {}),
           priceSpecification: {
             '@type': 'PriceSpecification',
             priceCurrency: pricing.currency || 'USD',
-            description: s.fee.basis || 'Fee confirmed upon consultation',
+            ...(range ? { minPrice: s.fee.amount, maxPrice: s.fee.max } : {}),
+            description: s.fee.basis || 'Final fee confirmed after a clinical assessment',
           },
           availability: 'https://schema.org/InStock',
           url: absolute(path),

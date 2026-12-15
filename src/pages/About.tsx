@@ -52,8 +52,9 @@ export default function About() {
         <div className="shell grid-layout items-center gap-y-10">
           <Reveal className="col-span-4 md:col-span-8 lg:col-span-5">
             <p className="eyebrow mb-4">Our story</p>
-            <h2 id="story-title" className="h2 text-ink">Dentistry built around you.</h2>
-            <p className="mt-5 text-muted">Dr. Ali Azhar founded Dr Ali Dental Centre with a vision to make world-class dental care accessible, comfortable, and stress-free. Combining clinical precision with gentle techniques, our team takes time to understand your goals and craft treatment plans that feel right for you.</p>
+            <h2 id="story-title" className="h2 text-ink">From a single chair to a modern, multi-chair clinic.</h2>
+            <p className="mt-5 text-muted">Established in 2023, Dr Ali Dental Centre began as a single-chair dental setup with a vision to provide quality dental care in a comfortable, hygienic, and patient-friendly environment. Through dedication, hard work, and the trust of our patients, it has grown into a modern, multi-chair dental facility.</p>
+            <p className="mt-4 text-muted">Dr. Ali Azhar founded the centre to make dental care accessible, comfortable, and stress-free. Combining clinical precision with gentle techniques, our team takes time to understand your goals and craft treatment plans that feel right for you.</p>
             <p className="mt-4 text-muted">Joined by Dr. Maria Khan, whose clinical focus is braces and clear aligners, the practice delivers patient-centered cosmetic, restorative, and alignment care in the heart of Lahore.</p>
           </Reveal>
           <Reveal className="group col-span-4 overflow-hidden rounded-[12px] md:col-span-4 lg:col-span-3 lg:col-start-7">

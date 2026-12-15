@@ -6,12 +6,12 @@ const FALLBACK = 'This is an interface preview. The live assistant will be conne
 
 const samples: Record<string, ChatReply> = {
   'explore treatments': {
-    text: 'Preview reply — AI not connected.\n\nDr Ali Dental Centre provides a full range of care including Scaling & Polishing, Extractions, Composite Fillings, Crowns & Bridges, Removable Dentures, Veneers, Dental Implants, Clear Aligners, Braces, RCT, and Teeth Whitening. Two examples are shown below.',
+    text: 'Preview reply — AI not connected.\n\nDr Ali Dental Centre provides a full range of care including Scaling & Polishing, Dental Fillings, Root Canal Treatment, Dental Crowns, Tooth and Wisdom Tooth Extraction, Dental Implants, Removable Dentures, Clear Aligners, Metal Braces, Teeth Whitening, Composite Veneers, and Dental Jewellery. Two examples are shown below.',
     treatments: ['scaling-and-polishing', 'dental-implants'],
     sources: [{ label: 'All treatments', href: '/services/' }],
   },
   'treatment fees': {
-    text: 'Preview reply — AI not connected.\n\nFees are confirmed after a personal clinical assessment so you receive an accurate, transparent estimate with no hidden costs. You can explore treatment details and pricing guidance on the Services page.',
+    text: 'Preview reply — AI not connected.\n\nOur treatment fees are listed in PKR on the Services page. Your exact fee is confirmed after a clinical assessment, before any treatment begins.',
     sources: [{ label: 'Treatment fees at a glance', href: '/services/' }],
   },
   'opening hours & location': {
