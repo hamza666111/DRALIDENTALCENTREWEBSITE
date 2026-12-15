@@ -14,7 +14,7 @@ import {
   Pin,
   Tooth,
 } from "../components/Icons"
-import GoogleRating, { Stars } from "../components/GoogleRating"
+import { Stars } from "../components/GoogleRating"
 import OpenStatus from "../components/OpenStatus"
 import Reveal from "../components/Reveal"
 import WhatsAppCTA from "../components/WhatsAppCTA"
@@ -133,7 +133,6 @@ export default function Home() {
         <div className="aurora" aria-hidden />
         <div className="home-shell home-hero-grid">
           <div className="home-hero-copy">
-            <GoogleRating className="home-hero-rating enter" />
             <h1 id="hero-title" className="enter">
               <span className="home-h1-context">Dental care in Lahore</span>Feel
               at ease.

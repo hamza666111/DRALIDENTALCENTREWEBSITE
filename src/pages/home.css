@@ -243,8 +243,7 @@
   .home-treatment-card:hover .home-treatment-media img { scale: 1; }
 }
 
-/* Google rating: pill above the hero headline, then a reviews band after the treatments. */
-.home-hero-rating { margin-bottom: 4px; }
+/* Google rating: a reviews band after the treatments. */
 .home-reviews { position: relative; overflow: hidden; background: linear-gradient(180deg, #f6fbfd, #fff); border-block: 1px solid #e6f1f5; }
 .home-reviews::before { content: ''; position: absolute; left: -12%; top: -40%; width: 46vw; height: 46vw; border-radius: 50%; background: radial-gradient(circle, rgba(255, 207, 74, .16), transparent 65%); pointer-events: none; }
 .home-reviews-grid { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr); gap: 56px; align-items: center; }
