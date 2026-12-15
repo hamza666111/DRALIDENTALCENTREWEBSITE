@@ -5,7 +5,7 @@ import { Clock, Tooth } from '../components/Icons'
 import PageIntro from '../components/PageIntro'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
-import { cases, categories, getService, images, type Category } from '../config/site'
+import { cases, categories, getService, images, showPreviewNotices, type Category } from '../config/site'
 
 const disclaimer = 'Individual outcomes vary; suitability is assessed during consultation.'
 
@@ -38,7 +38,7 @@ export default function Work() {
         }
       />
 
-      {!hasReal && (
+      {!hasReal && showPreviewNotices && (
         <div className="border-b border-line bg-pale">
           <div className="shell flex flex-col gap-2 py-6 md:flex-row md:items-center md:justify-between">
             <p className="font-serif text-2xl text-ink md:text-3xl">Layout preview — no patient results shown</p>

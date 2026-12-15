@@ -89,7 +89,7 @@ export default function Blog() {
                   </div>
                   <div className="flex flex-col justify-center p-6 md:p-10">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                      <span className="eyebrow !text-[0.72rem]">{featured.status === 'draft' ? 'Draft topic' : 'Featured'} · {featured.category}</span>
+                      <span className="eyebrow !text-[0.8rem]">{featured.status === 'draft' ? 'Draft topic' : 'Featured'} · {featured.category}</span>
                       {featured.readingTimeMinutes && <span>· {featured.readingTimeMinutes} min read</span>}
                     </div>
                     <h3 className="h2 mt-3 text-ink"><Link to={`/blog/${featured.slug}/`} className="after:absolute after:inset-0 group-hover:text-action">{featured.title}</Link></h3>

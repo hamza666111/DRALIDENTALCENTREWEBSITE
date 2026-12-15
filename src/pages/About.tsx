@@ -4,7 +4,7 @@ import PageIntro from '../components/PageIntro'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import WhatsAppCTA from '../components/WhatsAppCTA'
-import { images, services } from '../config/site'
+import { images, services, showPreviewNotices } from '../config/site'
 import { visibleArticles } from '../lib/articles'
 import { visibleClinicians } from '../lib/clinicians'
 import { displayName, PortraitPlaceholder } from '../components/ClinicianProfile'
@@ -39,9 +39,11 @@ export default function About() {
                 className="zoom-img aspect-[4/3] w-full object-cover"
               />
             </div>
-            <figcaption className="absolute bottom-3 right-3 rounded-[6px] bg-surface/90 px-2.5 py-1 text-[0.72rem] font-medium text-muted">
-              Concept imagery — to be replaced with clinic photos
-            </figcaption>
+            {showPreviewNotices && (
+              <figcaption className="absolute bottom-3 right-3 rounded-[6px] bg-surface/90 px-2.5 py-1 text-[0.75rem] font-medium text-muted">
+                Concept imagery — to be replaced with clinic photos
+              </figcaption>
+            )}
           </figure>
         }
       />
@@ -52,7 +54,7 @@ export default function About() {
             <p className="eyebrow mb-4">Our story</p>
             <h2 id="story-title" className="h2 text-ink">Dentistry built around you.</h2>
             <p className="mt-5 text-muted">Dr. Ali Azhar founded Dr Ali Dental Centre with a vision to make world-class dental care accessible, comfortable, and stress-free. Combining clinical precision with gentle techniques, our team takes time to understand your goals and craft treatment plans that feel right for you.</p>
-            <p className="mt-4 text-muted">Joined by specialist orthodontist Dr. Maria Khan, the practice delivers patient-centered cosmetic, restorative, and alignment care in the heart of Lahore.</p>
+            <p className="mt-4 text-muted">Joined by Dr. Maria Khan, whose clinical focus is braces and clear aligners, the practice delivers patient-centered cosmetic, restorative, and alignment care in the heart of Lahore.</p>
           </Reveal>
           <Reveal className="group col-span-4 overflow-hidden rounded-[12px] md:col-span-4 lg:col-span-3 lg:col-start-7">
             <img
@@ -144,7 +146,7 @@ export default function About() {
 
       <section className="py-16 md:py-24" aria-labelledby="space-title">
         <div className="shell">
-          <Reveal><SectionHeading eyebrow="Our clinic" id="space-title" title="A calm, modern space for your comfort." intro="Photographs of the clinic will replace these concept images once supplied." /></Reveal>
+          <Reveal><SectionHeading eyebrow="Our clinic" id="space-title" title="A calm, modern space for your comfort." intro={showPreviewNotices ? 'Photographs of the clinic will replace these concept images once supplied.' : undefined} /></Reveal>
           <Reveal className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[images.clinicRoom, images.waiting, images.clinicRoom2, images.clinicRoom].map((src, i) => (
               <div key={i} className={`group overflow-hidden rounded-[12px] bg-pale ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>

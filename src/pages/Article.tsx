@@ -38,9 +38,9 @@ export default function Article({ slug }: { slug: string }) {
                 data-geo-answer="true"
                 className="enter enter-3 mt-5 rounded-[12px] border border-accent/20 bg-accent/5 p-4 text-[0.92rem] leading-relaxed text-ink/90 sm:p-5"
               >
-                <div className="mb-1.5 flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-accent">
+                <div className="mb-1.5 flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-wider text-accent">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  Direct Guide Summary
+                  In short
                 </div>
                 <p className="text-muted">{a.excerpt}</p>
               </div>
@@ -107,7 +107,7 @@ export default function Article({ slug }: { slug: string }) {
                 <section className="mt-12 rounded-[14px] border border-line bg-surface p-6 sm:p-8" aria-labelledby="svc">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-line pb-4">
                     <div>
-                      <p className="eyebrow !text-[0.72rem]">Clinical Services</p>
+                      <p className="eyebrow !text-[0.8rem]">Clinical Services</p>
                       <h2 id="svc" className="h3 mt-1 text-ink">Related treatments & pricing</h2>
                     </div>
                     <Link to="/services/" className="text-link text-sm">

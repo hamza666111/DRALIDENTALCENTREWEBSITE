@@ -72,6 +72,7 @@ export const clinic: ClinicConfig = {
       days: 'Monday – Saturday',
       hours: '3:00 PM – 10:00 PM',
     },
+    { days: 'Sunday', hours: 'Closed' },
   ],
   mapEmbedUrl: 'https://maps.google.com/maps?q=Shop+2+Galaxy+Mall+Airport+Rd+Lahore&t=&z=15&ie=UTF8&iwloc=&output=embed',
   mapUrl: 'https://maps.app.goo.gl/kkKaiHisnZZbzoZ7A',
@@ -813,7 +814,7 @@ export const clinicians: Clinician[] = [
     experienceText: '6+ Years · Braces & Clear Aligners',
     registrationBody: 'PMDC (Pakistan Medical & Dental Council)',
     registrationNumber: 'Verified R.D.S',
-    bio: 'Dr. Maria Khan is a specialist in orthodontics, dedicated to creating perfectly aligned smiles. With a passion for patient care and a gentle touch, she ensures every treatment is comfortable and effective.',
+    bio: 'Dr. Maria Khan focuses on braces and clear aligners, dedicated to creating well-aligned smiles. With a passion for patient care and a gentle touch, she ensures every treatment is comfortable and effective.',
     approachToCare: 'Orthodontics and restorative care can transform a person’s quality of life. I focus on gentle, minimally invasive techniques and meticulous alignment planning to ensure every patient experiences comfortable, predictable results.',
     relatedServiceSlugs: [
       'braces-and-alignment',
@@ -979,11 +980,16 @@ export const getArticle = (slug: string) => articles.find((a) => a.slug === slug
 /** Enable each navigation entry only after its page has been completed and approved. */
 export const pageLaunch = { internationalClients: false, videos: false }
 
+/** /work/ and /reviews/ go live (menu, sitemap, indexing) only once they have real content. */
+export const hasPublishedCases = cases.some((c) => c.consentConfirmed)
+export const hasReviews = reviews.length > 0
+
 export const navItems = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services/' },
-  { label: 'Our work', to: '/work/' },
-  { label: 'Reviews', to: '/reviews/' },
+  // Shown only once there is real content, so the menu never leads to an empty page.
+  ...(hasPublishedCases ? [{ label: 'Our work', to: '/work/' }] : []),
+  ...(hasReviews ? [{ label: 'Reviews', to: '/reviews/' }] : []),
   { label: 'Team', to: '/team/' },
   { label: 'About', to: '/about/' },
   ...(pageLaunch.internationalClients ? [{ label: 'International Clients', to: '/international-clients/' }] : []),
@@ -1011,6 +1017,13 @@ export const integrations = {
  * and excluded from production builds unless explicitly enabled.
  */
 export const showDrafts: boolean = import.meta.env?.DEV === true
+
+/**
+ * Internal review notices ("Draft — clinician review required", "Concept imagery",
+ * layout previews, the chat preview) are shown while developing and hidden from
+ * patients in production builds.
+ */
+export const showPreviewNotices: boolean = import.meta.env?.DEV === true
 
 export interface ArticleSection {
   id: string

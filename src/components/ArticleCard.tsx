@@ -21,9 +21,9 @@ export default function ArticleCard({ article, compact = false }: { article: Art
       </div>
       <div className={compact ? '' : 'pt-5'}>
         <div className="flex items-center gap-2">
-          <p className="eyebrow !text-[0.68rem]">{label}</p>
+          <p className="eyebrow !text-[0.78rem]">{label}</p>
           {article.readingTimeMinutes && (
-            <span className="text-[0.72rem] text-muted">· {article.readingTimeMinutes} min read</span>
+            <span className="text-[0.8rem] text-muted">· {article.readingTimeMinutes} min read</span>
           )}
         </div>
         <h3 className={`${compact ? 'text-xl' : 'h3'} mt-2 font-serif text-ink`}>

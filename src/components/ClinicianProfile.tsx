@@ -15,7 +15,7 @@ export function PortraitPlaceholder({ label = 'Portrait to be supplied' }: { lab
         <circle cx="50" cy="38" r="18" />
         <path d="M14 100c0-22 16-36 36-36s36 14 36 36z" />
       </svg>
-      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] bg-white/90 px-2.5 py-1 text-[0.72rem] font-semibold text-muted">{label}</span>
+      <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] bg-white/90 px-2.5 py-1 text-[0.8rem] font-semibold text-muted">{label}</span>
     </div>
   )
 }

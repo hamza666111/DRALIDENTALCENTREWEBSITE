@@ -15,19 +15,13 @@ import {
   Tooth,
 } from "../components/Icons"
 import WhatsAppCTA from "../components/WhatsAppCTA"
-import {
-  cases,
-  clinic,
-  images,
-  pricing,
-  reviews,
-  services,
-} from "../config/site"
+import { cases, clinic, images, pricing, reviews, services, showPreviewNotices } from "../config/site"
 import { Link } from "../lib/router"
 import { visibleArticles } from "../lib/articles"
 import { publishedClinicians } from "../lib/clinicians"
 import { srcSet } from "../lib/images"
 import "./home.css"
+import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
 
 const reassurance = [
   {
@@ -169,9 +163,11 @@ export default function Home() {
               fetchPriority="high"
               alt="Illustrative bright dental treatment room; not a photograph of our clinic"
             />
-            <figcaption>
-              Concept imagery — to be replaced with clinic photography
-            </figcaption>
+            {showPreviewNotices && (
+              <figcaption>
+                Concept imagery — to be replaced with clinic photography
+              </figcaption>
+            )}
           </figure>
         </div>
       </section>
@@ -187,13 +183,17 @@ export default function Home() {
           <div>
             <Clock />
             <div>
-              {clinic.openingHours?.map((h) => (
-                <p key={h.days}>
-                  {h.days}
-                  <br />
-                  <span>{h.hours}</span>
-                </p>
-              ))}
+              {clinic.openingHours?.map((h) =>
+                h.hours === "Closed" ? (
+                  <p key={h.days}>{h.days}: Closed</p>
+                ) : (
+                  <p key={h.days}>
+                    {h.days}
+                    <br />
+                    <span>{h.hours}</span>
+                  </p>
+                ),
+              )}
             </div>
           </div>
           <div>
@@ -229,7 +229,7 @@ export default function Home() {
                       height={s.imageHeight || 900}
                       loading="lazy"
                     />
-                    <span>Illustrative image</span>
+                    {showPreviewNotices && <span>Illustrative image</span>}
                   </div>
                 )}
                 <div className="home-treatment-copy">
@@ -463,7 +463,8 @@ export default function Home() {
                   <div>
                     <dt>Phone</dt>
                     <dd>
-                      <a href={`tel:${clinic.phone}`}>{clinic.phone}</a>
+                      <a href={phoneHref()!}>{phoneLocal()}</a>
+                      <span className="phone-intl">From abroad: <a href={phoneHref()!}>{phoneIntl()}</a></span>
                     </dd>
                   </div>
                 </div>
@@ -567,7 +568,8 @@ export default function Home() {
               </Link>
             </div>
             <div className="home-article-grid">
-              {articles.map((a) => (
+              {/* Three per row on desktop: show the latest three so no card sits alone. */}
+              {articles.slice(0, 3).map((a) => (
                 <ArticleCard key={a.slug} article={a} />
               ))}
             </div>

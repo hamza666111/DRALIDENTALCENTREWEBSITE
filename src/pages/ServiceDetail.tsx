@@ -7,7 +7,7 @@ import Reveal from '../components/Reveal'
 import ToothIllustration from '../components/ToothIllustration'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import ArchLine from '../components/ArchLine'
-import { getService, type Service } from '../config/site'
+import { getService, showPreviewNotices, type Service } from '../config/site'
 import { Link } from '../lib/router'
 import { findVisibleArticle } from '../lib/articles'
 import { cliniciansForService } from '../lib/clinicians'
@@ -71,9 +71,9 @@ export default function ServiceDetail({ slug }: { slug: string }) {
                   data-geo-answer="true"
                   className="enter enter-3 mt-5 rounded-[12px] border border-accent/20 bg-accent/5 p-4 text-[0.92rem] leading-relaxed text-ink/90 sm:p-5"
                 >
-                  <div className="mb-1.5 flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-accent">
+                  <div className="mb-1.5 flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-wider text-accent">
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                    Direct Clinical Summary
+                    In short
                   </div>
                   <p className="max-w-[46ch] text-muted">{s.geoDirectAnswer}</p>
                 </div>
@@ -118,10 +118,10 @@ export default function ServiceDetail({ slug }: { slug: string }) {
       </header>
 
       <div className="shell py-16">
-        <div role="note" className="mb-12 rounded-[10px] border border-[#ecd9b4] bg-[#fdf6e9] px-5 py-4 text-[0.92rem] text-[#5c4a26]">
+        {showPreviewNotices && <div role="note" className="mb-12 rounded-[10px] border border-[#ecd9b4] bg-[#fdf6e9] px-5 py-4 text-[0.92rem] text-[#5c4a26]">
           <strong className="font-semibold">Draft — clinician review required.</strong> This information is general, not clinical advice, and has not yet been approved by the clinic.
           <span className="mt-1 block">Reviewed by: {s.review.reviewer ?? 'To be confirmed'} · Review date: {s.review.date ?? 'To be confirmed'}</span>
-        </div>
+        </div>}
 
         <div className="grid-layout gap-y-10">
           <div className="col-span-4 md:col-span-8 lg:col-span-8">

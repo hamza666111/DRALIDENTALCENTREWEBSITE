@@ -1,7 +1,9 @@
-import { articleBodies, clinic, getService, pricing, seo, services, showDrafts } from '../config/site'
+import { servicesPageFaqs } from '../config/servicesPage'
+import { articleBodies, clinic, getService, hasPublishedCases, hasReviews, pricing, seo, services, showDrafts } from '../config/site'
 import { findVisibleArticle } from './articles'
 import { publishedClinicians } from './clinicians'
 import type { Route } from './router'
+import { phoneIntl } from './phone'
 
 export interface Meta {
   title: string
@@ -140,7 +142,7 @@ function getOrganizationLd(): object {
   }
 
   if (clinic.phone) {
-    org.telephone = clinic.phone
+    org.telephone = phoneIntl() ?? clinic.phone
   }
 
   if (clinic.email) {
@@ -148,7 +150,7 @@ function getOrganizationLd(): object {
   }
 
   if (clinic.openingHours && clinic.openingHours.length > 0) {
-    org.openingHoursSpecification = clinic.openingHours.map((h) => ({
+    org.openingHoursSpecification = clinic.openingHours.filter((h) => h.hours !== 'Closed').map((h) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: h.days,
       description: h.hours,
@@ -166,6 +168,12 @@ export function metaFor(route: Route, path: string): Meta {
   let m = pages[route.name] ?? pages.notFound
   let crumbs = m.crumb ? [homeCrumb, { name: m.crumb, path }] : []
   const unfinished = route.name === 'international-clients' || route.name === 'videos'
+    || (route.name === 'work' && !hasPublishedCases) || (route.name === 'reviews' && !hasReviews)
+  // Empty /work/ and /reviews/ render the not-found view in production, so match its title.
+  if (((route.name === 'work' && !hasPublishedCases) || (route.name === 'reviews' && !hasReviews)) && !showDrafts) {
+    m = pages.notFound
+    crumbs = []
+  }
   let noindex = route.name === 'notFound' || unfinished
   let ogType: 'website' | 'article' = 'website'
   let ogImage = absolute(seo.socialImage || '/og-image.jpg')
@@ -266,17 +274,12 @@ export function metaFor(route: Route, path: string): Meta {
       })),
     })
 
-    // General Service Hub FAQs
-    const generalFaqs = [
-      { question: 'How do I know which dental treatment I need?', answer: 'You do not need to know in advance. Describe your concern when contacting us and our team will schedule an appropriate diagnostic evaluation.' },
-      { question: 'Why are fees shown as “to be confirmed”?', answer: 'Initial fees depend on individual clinical assessment. A transparent, written estimate is always provided before any treatment begins.' },
-      { question: 'Can I ask a question before booking?', answer: 'Yes. You are welcome to message our team on WhatsApp for friendly, obligation-free guidance before booking an appointment.' },
-    ]
+    // Match the visible listing FAQ answers exactly.
     jsonLd.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
       '@id': `${absolute(path)}#faq`,
-      mainEntity: generalFaqs.map((f) => ({
+      mainEntity: servicesPageFaqs.map((f) => ({
         '@type': 'Question',
         name: f.question,
         acceptedAnswer: {
@@ -377,8 +380,8 @@ export function getSitemapEntries(): SitemapEntry[] {
   entries.push({ loc: absolute('/services/'), lastmod: today, changefreq: 'weekly', priority: '0.9' })
   entries.push({ loc: absolute('/contact/'), lastmod: today, changefreq: 'monthly', priority: '0.8' })
   entries.push({ loc: absolute('/blog/'), lastmod: today, changefreq: 'weekly', priority: '0.8' })
-  entries.push({ loc: absolute('/work/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
-  entries.push({ loc: absolute('/reviews/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
+  if (hasPublishedCases) entries.push({ loc: absolute('/work/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
+  if (hasReviews) entries.push({ loc: absolute('/reviews/'), lastmod: today, changefreq: 'weekly', priority: '0.7' })
   entries.push({ loc: absolute('/team/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
   entries.push({ loc: absolute('/about/'), lastmod: today, changefreq: 'monthly', priority: '0.7' })
 

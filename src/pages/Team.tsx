@@ -13,7 +13,7 @@ export default function Team() {
       <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-surface to-canvas">
         <ArchLine className="absolute -left-1/4 -top-10 h-[380px] w-[150%] opacity-70" />
         <div className="shell relative py-12 md:py-16 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Headings & Clinical Overview */}
             <div className="lg:col-span-7">
               <p className="eyebrow enter mb-4">The people behind your care</p>
@@ -22,12 +22,12 @@ export default function Team() {
                 data-geo-answer="true"
                 className="enter enter-3 mt-5 max-w-[56ch] rounded-[12px] border border-accent/20 bg-accent/5 p-4 text-[0.92rem] leading-relaxed text-ink/90 sm:p-5"
               >
-                <div className="mb-1.5 flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-accent">
+                <div className="mb-1.5 flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-wider text-accent">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  Clinical Team & Expertise
+                  Our clinical team
                 </div>
                 <p className="text-muted">
-                  Meet the dental clinicians at Dr Ali Dental Centre led by founder Dr. Ali Azhar, orthodontic specialist Dr. Maria Khan, and oral surgeon Dr. Usman Tariq. Our practitioners combine verified PMDC credentials in cosmetic, restorative, surgical, and orthodontic dentistry with a gentle, patient-first approach.
+                  Meet the dental clinicians at Dr Ali Dental Centre led by founder Dr. Ali Azhar, with Dr. Maria Khan (braces and clear aligners) and dental surgeon Dr. Usman Tariq. All three are PMDC-registered and share a gentle, patient-first approach to cosmetic, restorative, surgical and orthodontic care.
                 </p>
               </div>
               <p className="enter enter-3 mt-4 max-w-[46ch] text-muted">Get to know our clinicians, their qualifications and the areas of care they focus on.</p>
@@ -47,9 +47,9 @@ export default function Team() {
                     <p className="text-[0.78rem] font-bold uppercase tracking-[0.14em] text-muted">
                       Clinical Practitioners
                     </p>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 text-[0.72rem] font-semibold text-accent">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 text-[0.8rem] font-semibold text-accent">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
-                      {team.length} Verified Specialists
+                      {team.length} PMDC-registered dentists
                     </span>
                   </div>
 
@@ -85,7 +85,7 @@ export default function Team() {
                                   {displayName(c, i)}
                                 </span>
                                 {c.placeholder && (
-                                  <span className="text-[0.72rem] font-normal text-muted">(placeholder)</span>
+                                  <span className="text-[0.8rem] font-normal text-muted">(placeholder)</span>
                                 )}
                               </div>
                               <p className="mt-0.5 truncate text-[0.82rem] font-semibold text-action">

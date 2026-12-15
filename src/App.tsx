@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import MobileBookingBar from './components/MobileBookingBar'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 import ChatWidget from './chat/ChatWidget'
+import { chatConfig } from './config/chat'
 import SiteFooter from './components/SiteFooter'
 import SiteHeader from './components/SiteHeader'
-import { getService, pageLaunch } from './config/site'
+import { getService, hasPublishedCases, hasReviews, pageLaunch, showPreviewNotices } from './config/site'
 import { useSeo } from './lib/useSeo'
 import { matchRoute, RouterProvider, useRouter, type Route } from './lib/router'
 import Home from './pages/Home'
@@ -22,13 +23,20 @@ import Services from './pages/Services'
 import InternationalClients from './pages/InternationalClients'
 import Videos from './pages/Videos'
 
+/**
+ * The assistant only appears to patients once a live backend is connected. Until then
+ * its sample-reply preview is available in development builds for review.
+ */
+const showAssistant = (chatConfig.mode === 'live' && !!chatConfig.backendUrl) || showPreviewNotices
+
 function Page({ route }: { route: Route }) {
   switch (route.name) {
     case 'home': return <Home />
     case 'services': return <Services />
     case 'service': return <ServiceDetail slug={route.slug} />
-    case 'work': return <Work />
-    case 'reviews': return <Reviews />
+    // Empty pages stay viewable for review in development only.
+    case 'work': return hasPublishedCases || showPreviewNotices ? <Work /> : <NotFound />
+    case 'reviews': return hasReviews || showPreviewNotices ? <Reviews /> : <NotFound />
     case 'team': return <Team />
     case 'about': return <About />
     case 'international-clients': return pageLaunch.internationalClients ? <InternationalClients /> : <NotFound />
@@ -66,7 +74,7 @@ function Shell() {
       <SiteFooter />
       <MobileBookingBar treatment={treatment} />
       <FloatingWhatsApp />
-      <ChatWidget />
+      {showAssistant && <ChatWidget />}
     </>
   )
 }

@@ -5,6 +5,7 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { clinic, images, integrations } from '../config/site'
+import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
 
 const steps = [
   { title: 'Send request', body: 'Use the form or WhatsApp to tell us what you need and when suits you.' },
@@ -14,7 +15,7 @@ const steps = [
 
 export default function Contact() {
   const address = [clinic.address, clinic.city, clinic.postcode].filter(Boolean).join(', ')
-  const call = clinic.phone ? <a href={`tel:${clinic.phone.replace(/\s/g, '')}`} className="btn btn-secondary"><Phone size={18} />Call the clinic</a> : null
+  const call = clinic.phone ? <a href={phoneHref()!} className="btn btn-secondary"><Phone size={18} />Call the clinic</a> : null
   return (
     <>
       <PageIntro
@@ -59,7 +60,7 @@ export default function Contact() {
                     </a>
                   ) : null,
                 },
-                { icon: Phone, k: 'Phone', v: clinic.phone ? <a href={`tel:${clinic.phone.replace(/\s/g, '')}`} className="text-action underline">{clinic.phone}</a> : null },
+                { icon: Phone, k: 'Phone', v: clinic.phone ? <><a href={phoneHref()!} className="inline-flex min-h-[44px] items-center text-action underline">{phoneLocal()}</a><span className="block text-[0.9rem] text-muted">From abroad: <a href={phoneHref()!} className="text-action underline">{phoneIntl()}</a></span></> : null },
                 {
                   icon: Mail,
                   k: 'Email',

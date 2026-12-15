@@ -28,9 +28,9 @@ export default function PageIntro({ eyebrow, title, intro, directAnswer, actions
                 data-geo-answer="true"
                 className="enter enter-3 mt-6 rounded-[12px] border border-accent/20 bg-accent/5 p-4 text-[0.92rem] leading-relaxed text-ink/90 sm:p-5"
               >
-                <div className="mb-2 flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-accent">
+                <div className="mb-2 flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-wider text-accent">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  Direct Summary & Key Takeaway
+                  In short
                 </div>
                 <div className="max-w-[48ch] text-muted">{directAnswer}</div>
               </div>

@@ -5,6 +5,7 @@ import { buildWhatsAppUrl } from '../lib/whatsapp'
 import ArchLine from './ArchLine'
 import { Clock, Facebook, Instagram, Mail, Phone, Pin, WhatsApp } from './Icons'
 import Logo from './Logo'
+import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
 
 const pending = <span className="text-[#8a9aa1]">To be confirmed</span>
 
@@ -22,7 +23,7 @@ function FooterGroup({ title, children }: { title: string; children: ReactNode }
 
 export default function SiteFooter() {
   const address = [clinic.address, clinic.city, clinic.postcode].filter(Boolean).join(', ')
-  const linkCls = 'inline-flex min-h-[36px] items-center text-[#c9d4d8] hover:text-white hover:underline'
+  const linkCls = 'inline-flex min-h-[44px] items-center text-[#c9d4d8] hover:text-white hover:underline'
   return (
     <footer className="site-footer relative overflow-hidden bg-night text-[0.92rem] text-[#c9d4d8]">
       <ArchLine className="absolute -right-1/4 -top-10 h-72 w-[90%] opacity-20" stroke="#5f7d88" />
@@ -59,7 +60,7 @@ export default function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Message Dr Ali Dental Centre on WhatsApp"
-                  title="WhatsApp: 03282333999"
+                  title={`WhatsApp: ${phoneLocal() ?? ''}`}
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-[#25D366]/40 bg-[#25D366]/20 text-[#25D366] transition-colors duration-150 hover:bg-[#25D366]/30 hover:text-white"
                 >
                   <WhatsApp size={18} />
@@ -99,8 +100,8 @@ export default function SiteFooter() {
                   <span>Address: {pending}</span>
                 )}
               </li>
-              <li className="flex gap-3"><Phone size={18} className="mt-1 shrink-0" />{clinic.phone ? <a className="hover:text-white" href={`tel:${clinic.phone}`}>{clinic.phone}</a> : <span>Phone: {pending}</span>}</li>
-              <li className="flex gap-3"><Mail size={18} className="mt-1 shrink-0 text-white/80" />{clinic.email ? <a className="underline decoration-line hover:text-white hover:decoration-white transition-colors duration-150" href={`mailto:${clinic.email}`}>{clinic.email}</a> : <span>Email: {pending}</span>}</li>
+              <li className="flex items-center gap-3"><Phone size={18} className="shrink-0" />{clinic.phone ? <a className="inline-flex min-h-[44px] items-center hover:text-white" href={phoneHref()!}>{phoneLocal()}<span className="sr-only">, or {phoneIntl()} from abroad</span></a> : <span>Phone: {pending}</span>}</li>
+              <li className="flex items-center gap-3"><Mail size={18} className="shrink-0 text-white/80" />{clinic.email ? <a className="inline-flex min-h-[44px] items-center break-all underline decoration-line hover:text-white hover:decoration-white transition-colors duration-150" href={`mailto:${clinic.email}`}>{clinic.email}</a> : <span>Email: {pending}</span>}</li>
               <li className="flex gap-3"><Clock size={18} className="mt-1 shrink-0" />
                 {clinic.openingHours ? (
                   <ul>{clinic.openingHours.map((h) => <li key={h.days}>{h.days}: {h.hours}</li>)}</ul>
@@ -111,7 +112,7 @@ export default function SiteFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-[0.82rem] md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {clinic.name}. All rights reserved.</p>
-          <ul className="flex gap-6">
+          <ul className="flex gap-6 min-[1200px]:pr-20">
             <li><Link className={linkCls} to="/privacy/">Privacy policy</Link></li>
             <li><Link className={linkCls} to="/accessibility/">Accessibility statement</Link></li>
           </ul>
