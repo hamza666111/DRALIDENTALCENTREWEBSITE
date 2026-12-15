@@ -16,7 +16,7 @@ export function Compare({ c, compact = false }: { c: CaseStudy; compact?: boolea
   const id = useId()
   useEffect(() => setPos(50), [c.id])
   const side = (src: string, label: string) =>
-    src ? <img src={src} alt={`${c.title}: ${label.toLowerCase()} treatment`} draggable={false} /> : <span className={`rs-ph rs-ph-${label.toLowerCase()}`} aria-hidden><span className="data">{label} photo</span></span>
+    src ? <img src={src} alt={`${c.title}: ${label.toLowerCase()} treatment`} draggable={false} style={label === 'Before' && c.sampleBeforeFilter ? { filter: c.sampleBeforeFilter } : undefined} /> : <span className={`rs-ph rs-ph-${label.toLowerCase()}`} aria-hidden><span className="data">{label} photo</span></span>
   return (
     <div className={`rs-compare ${compact ? 'is-compact' : ''}`} style={{ ['--pos' as string]: `${pos}%` }}>
       <div className="rs-layer">{side(c.after, 'After')}</div>
@@ -44,6 +44,7 @@ function ReviewCard({ r }: { r: Review }) {
   const initial = r.author.trim().charAt(0).toUpperCase()
   return (
     <figure className="rv-card">
+      {showPreviewNotices && !hasReviews && <span className="rv-sample">Sample</span>}
       <div className="rv-head">
         <span className="rv-avatar" aria-hidden>{initial}</span>
         <figcaption>
@@ -162,7 +163,7 @@ export default function Results() {
                   <li key={x.id}>
                     <button type="button" aria-current={i === index ? 'true' : undefined} onClick={() => setIndex(i)}>
                       <span className="rs-thumb-img" aria-hidden>
-                        {x.before ? <img src={x.before} alt="" /> : <span className="rs-ph rs-ph-before" />}
+                        {x.before ? <img src={x.before} alt="" style={x.sampleBeforeFilter ? { filter: x.sampleBeforeFilter } : undefined} /> : <span className="rs-ph rs-ph-before" />}
                         {x.after ? <img src={x.after} alt="" /> : <span className="rs-ph rs-ph-after" />}
                       </span>
                       <span className="rs-thumb-label">{getService(x.treatment)?.name ?? x.title}</span>

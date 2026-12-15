@@ -146,3 +146,7 @@
 /* Placeholder labels sit in their own half of the comparison. */
 .rs-layer .rs-ph-before { justify-items: start; padding-left: 10%; }
 .rs-layer .rs-ph-after { justify-items: end; padding-right: 10%; }
+
+/* Development-only marker on sample reviews. */
+.rv-card { position: relative; }
+.rv-sample { position: absolute; top: 14px; right: 14px; padding: 2px 8px; border-radius: 6px; font-size: .7rem; font-weight: 700; color: #5c4a26; background: #fdf6e9; }

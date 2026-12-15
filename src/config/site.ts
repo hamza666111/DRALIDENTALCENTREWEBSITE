@@ -1155,6 +1155,8 @@ export interface CaseStudy {
   after: string
   /** Optional short factual note, e.g. 'Composite veneers on four front teeth, one visit.' */
   summary?: string
+  /** Preview samples only: a CSS filter that simulates the "before" look from one stock photo. */
+  sampleBeforeFilter?: string
 }
 /** Only cases with documented patient consent. */
 export const cases: CaseStudy[] = []
