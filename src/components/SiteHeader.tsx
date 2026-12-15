@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { clinic, navItems } from '../config/site'
 import { isActive, Link, useRouter } from '../lib/router'
-import { Close, Clock, Menu, Pin } from './Icons'
+import { Close, Clock, Menu, Phone, Pin } from './Icons'
 import Logo from './Logo'
 import OpenStatus from './OpenStatus'
 import WhatsAppCTA from './WhatsAppCTA'
+import { phoneHref, phoneLocal } from '../lib/phone'
 
 export default function SiteHeader() {
   const { path } = useRouter()
@@ -58,14 +59,32 @@ export default function SiteHeader() {
   }, [open])
 
   return (
+    <>
+      {/* Info bar: live status and clinic details. It sits above the sticky header and simply
+          scrolls away, so the sticky header stays 72px tall. */}
+      <div className="site-topbar">
+        <div className="shell site-topbar-inner">
+          <OpenStatus />
+          <ul>
+            {clinic.address && (
+              <li>
+                <a href={clinic.mapUrl ?? '#'} target="_blank" rel="noopener noreferrer">
+                  <Pin size={13} />{[clinic.address, clinic.city].filter(Boolean).join(', ')}<span className="sr-only"> (opens Google Maps in a new tab)</span>
+                </a>
+              </li>
+            )}
+            {clinic.openingHours?.map((h) => <li key={h.days}><Clock size={13} />{h.days} · <span className="data">{h.hours}</span></li>)}
+            {clinic.phone && <li><a href={phoneHref()!}><Phone size={13} /><span className="data">{phoneLocal()}</span></a></li>}
+          </ul>
+        </div>
+      </div>
     <header className={`site-header glass sticky top-0 z-40 border-b transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-line/80 shadow-[0_10px_30px_-18px_rgba(10,34,48,0.28)]' : 'border-transparent'}`}>
-      {path === '/' && <div className="site-header-top"><span><Pin size={12} />{clinic.city}</span>{clinic.openingHours?.map(h => <span key={h.days}><Clock size={12} />{h.days} · {h.hours}</span>)}</div>}
-      <div className="shell flex h-[72px] items-center justify-between gap-6">
+      <div className="shell site-header-main flex h-[72px] items-center justify-between gap-6">
         <Link to="/" className="inline-flex min-h-[44px] items-center shrink-0" aria-label={`${clinic.name} home`}>
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden min-[1400px]:block">
-          <ul className="flex items-center gap-1">
+        <nav aria-label="Main" className="hidden flex-1 min-[1400px]:block">
+          <ul className="flex items-center justify-center gap-1">
             {navItems.map((n) => {
               const active = isActive(path, n.to)
               return (
@@ -78,8 +97,7 @@ export default function SiteHeader() {
             })}
           </ul>
         </nav>
-        <div className="hidden items-center gap-5 min-[1400px]:flex">
-          <OpenStatus />
+        <div className="hidden shrink-0 items-center min-[1400px]:flex">
           {path === '/' ? <a href="#home-booking" className="btn btn-primary header-booking">Request appointment</a> : <WhatsAppCTA label="Book appointment" showIcon={false} />}
         </div>
         <button ref={toggleRef} type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-ink hover:bg-pale min-[1400px]:hidden" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
@@ -124,5 +142,6 @@ export default function SiteHeader() {
         document.body,
       )}
     </header>
+    </>
   )
 }

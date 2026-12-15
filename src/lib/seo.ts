@@ -73,7 +73,7 @@ const pages: Record<string, { title: string; description: string; crumb?: string
   },
   'international-clients': {
     title: `Dental Treatment in Lahore for Overseas Pakistanis | ${clinic.name}`,
-    description: 'Visiting Pakistan from the UK, USA, Canada, the Gulf or Australia? Plan your dental treatment around your trip home, with clear PKR fees and modern care in Lahore.',
+    description: 'Visiting Pakistan from the UK, USA, Canada, the Gulf or Australia? Book an online consultation, then plan your dental treatment around your trip home with clear PKR fees.',
     crumb: 'International clients',
   },
   videos: {

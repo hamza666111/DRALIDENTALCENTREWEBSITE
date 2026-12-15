@@ -166,9 +166,27 @@ export const steps = [
 ]
 
 export const faqs = [
+  { question: 'Can I speak to a dentist before I travel?', answer: 'Yes. Book an online consultation on WhatsApp to talk your concern through with a dentist by video, share photos or X-rays, and plan what can be done during your stay. Your plan is confirmed once you are examined in the clinic.' },
   { question: 'How far ahead should I get in touch?', answer: 'As early as you can, ideally a few weeks before you travel, so the team can plan appointments around your dates. Visits during Eid, weddings and other busy seasons fill up quickly.' },
   { question: 'Are your fees in pounds or dollars?', answer: 'Our fees are listed in Pakistani rupees (PKR) on the Services page. Your exact fee is confirmed after a clinical assessment, before any treatment begins. Ask the team about payment options when you book.' },
   { question: 'Can I start treatment on one trip and finish it on the next?', answer: 'For some treatments, yes. Implants, aligners and braces often span more than one visit. Your dentist will explain what is needed and plan the stages around your future trips.' },
   { question: 'What if I have a problem after I fly back?', answer: 'Contact the clinic on WhatsApp and the team will advise you. For an urgent problem, see a local dentist where you live.' },
   { question: 'Should I tell my dentist at home?', answer: 'Yes. The UK’s General Dental Council advises telling your own dentist about treatment you have abroad, in case of any later complications. Keep a note of the treatment you had.' },
 ]
+
+/** Online consultation before travelling. Fees and availability are confirmed by the team on WhatsApp. */
+export const onlineConsultation = {
+  points: [
+    'Talk your concern through with a dentist by video before you book flights',
+    'Share photos of your teeth and any recent X-rays beforehand',
+    'Find out which treatments may suit you and roughly how many visits they need',
+    'Leave with a provisional plan that fits your travel dates',
+  ],
+  steps: [
+    { title: 'Request on WhatsApp', body: 'Tell us your concern, where you live and a few times that suit you.' },
+    { title: 'Share photos or X-rays', body: 'Send clear photos of your teeth and any recent X-rays, if you have them.' },
+    { title: 'Video consultation', body: 'Meet the dentist online at the agreed time, in Pakistan time (PKT).' },
+    { title: 'Plan your visit', body: 'Book your in-clinic appointments around your trip home.' },
+  ],
+  note: 'An online consultation cannot replace an examination in the clinic. Your treatment plan and exact fee are confirmed once your dentist has examined you in Lahore.',
+}

@@ -1297,7 +1297,7 @@ export const navItems = [
   // On the live site these appear only once there is real content, so the menu never leads to
   // an empty page. While previewing locally (development builds) they always show.
   ...(hasResults || isDevPreview ? [{ label: 'Results', to: '/results/' }] : []),
-  ...(pageLaunch.internationalClients ? [{ label: 'International', to: '/international-clients/' }] : []),
+  ...(pageLaunch.internationalClients ? [{ label: 'International Clients', to: '/international-clients/' }] : []),
   { label: 'Team', to: '/team/' },
   { label: 'About', to: '/about/' },
   ...(hasVideos || isDevPreview ? [{ label: 'Videos', to: '/videos/' }] : []),

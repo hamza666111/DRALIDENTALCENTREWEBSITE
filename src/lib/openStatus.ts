@@ -61,3 +61,35 @@ export function openStatus(now = new Date()): { open: boolean; label: string } |
   }
   return null
 }
+
+/**
+ * The clinic's regular hours shown in the visitor's own time zone, e.g. for someone in London:
+ * { days: 'Monday – Saturday', lahore: '3:00 PM – 10:00 PM', local: '10:00 AM – 5:00 PM GMT' }.
+ * null when the visitor is already on Pakistan time or hours are unknown.
+ * Pakistan Standard Time is UTC+5 all year (no daylight saving).
+ */
+export function hoursInVisitorZone(now = new Date()) {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (!zone || zone === 'Asia/Karachi') return null
+  const entry = (clinic.openingHours ?? []).find((h) => h.hours.toLowerCase() !== 'closed')
+  if (!entry) return null
+  const [a, b] = entry.hours.split(/[–-]/)
+  const open = a ? toMinutes(a) : null
+  const close = b ? toMinutes(b) : null
+  if (open === null || close === null) return null
+  const at = (min: number) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, min - 300))
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
+  const zoneName = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(at(open)).find((p) => p.type === 'timeZoneName')?.value ?? ''
+  return {
+    days: entry.days,
+    lahore: entry.hours,
+    local: `${time.format(at(open))} – ${time.format(at(close))}`,
+    zone: zoneName,
+  }
+}
+
+/** Current time in Lahore and for the visitor, e.g. { lahore: '3:12 PM', local: '10:12 AM' }. */
+export function clocks(now = new Date()) {
+  const fmt = (tz?: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(now)
+  return { lahore: fmt('Asia/Karachi'), local: fmt() }
+}

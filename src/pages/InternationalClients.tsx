@@ -1,17 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import FAQAccordion from '../components/FAQAccordion'
 import { ArrowRight } from '../components/Icons'
 import OpenStatus from '../components/OpenStatus'
 import Reveal from '../components/Reveal'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { clinic, getService } from '../config/site'
-import { costRows, faqs, markets, sources, stayPlans, steps } from '../config/international'
+import { costRows, faqs, markets, onlineConsultation, sources, stayPlans, steps } from '../config/international'
+import { clocks, hoursInVisitorZone } from '../lib/openStatus'
+import { Check } from '../components/Icons'
 import { Link } from '../lib/router'
 import { formatFeeWithBasis } from '../lib/whatsapp'
 import { BookingBand } from './Home'
 import './international.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
+const consultMessage = `Hello ${clinic.name}, I live abroad and would like to book an online consultation before my visit to Lahore. I am based in: ... My concern is: ... Times that suit me: ... Thank you.`
 const travelMessage = `Hello ${clinic.name}, I live abroad and will be visiting Lahore. I would like to plan dental treatment during my stay. My travel dates are: ... The treatment I am interested in is: ... Thank you.`
 
 /** Flight paths from cities abroad converging on Lahore. Decorative. */
@@ -55,6 +58,59 @@ function FlightMap() {
   )
 }
 
+/** Live clocks and the clinic's hours converted to the visitor's own time zone. */
+function TimeBridge() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
+  const c = clocks(now)
+  const h = hoursInVisitorZone(now)
+  return (
+    <div className="oc-time">
+      <div className="oc-clocks">
+        <p><span className="data">Lahore</span><strong className="data">{c.lahore}</strong></p>
+        {h && <span className="oc-bridge" aria-hidden />}
+        {h && <p><span className="data">Your time</span><strong className="data">{c.local}</strong></p>}
+      </div>
+      {h ? (
+        <p className="oc-hours">Clinic hours, {h.days}: <span className="data">{h.lahore}</span> in Lahore, which is <strong className="data">{h.local}{h.zone ? ` ${h.zone}` : ''}</strong> where you are.</p>
+      ) : (
+        <p className="oc-hours">Consultations are arranged in Pakistan time (PKT).</p>
+      )}
+    </div>
+  )
+}
+
+/** Decorative video-call mock-up: dentist tile, patient picture-in-picture, live sound bars. */
+function CallVisual() {
+  const [secs, setSecs] = useState(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setSecs((x) => (x + 1) % 3600), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  return (
+    <div className="oc-call" aria-hidden>
+      <div className="oc-call-top">
+        <span className="oc-live"><i />Online consultation</span>
+        <span className="data">{pad(Math.floor(secs / 60))}:{pad(secs % 60)}</span>
+      </div>
+      <div className="oc-tile oc-tile-main">
+        <svg viewBox="0 0 120 120" className="oc-avatar"><circle cx="60" cy="44" r="20" /><path d="M22 112c0-24 17-38 38-38s38 14 38 38z" /></svg>
+        <span className="oc-name">Your dentist · Lahore</span>
+        <span className="oc-wave">{Array.from({ length: 5 }, (_, i) => <i key={i} style={{ animationDelay: `${i * 120}ms` }} />)}</span>
+      </div>
+      <div className="oc-tile oc-tile-pip">
+        <svg viewBox="0 0 120 120" className="oc-avatar"><circle cx="60" cy="48" r="20" /><path d="M22 116c0-24 17-38 38-38s38 14 38 38z" /></svg>
+        <span className="oc-name">You</span>
+      </div>
+      <div className="oc-call-bar"><i /><i /><i className="is-end" /></div>
+    </div>
+  )
+}
+
 function Cite({ id }: { id?: string }) {
   if (!id) return null
   const n = sources.findIndex((s) => s.id === id) + 1
@@ -64,6 +120,9 @@ function Cite({ id }: { id?: string }) {
 export default function InternationalClients() {
   const [market, setMarket] = useState(0)
   const m = markets[market]
+  // Section numbers follow the order sections are rendered in.
+  let n = 0
+  const idx = () => pad(++n)
   return (
     <div className="ic-page">
       <header className="ic-hero">
@@ -79,7 +138,7 @@ export default function InternationalClients() {
             </p>
             <div className="ic-actions enter enter-4">
               <WhatsAppCTA label="Plan treatment before you fly" message={travelMessage} arrow />
-              <a href="#plan" className="text-link">What fits your stay <ArrowRight size={16} /></a>
+              <a href="#online-consultation" className="text-link">Book an online consultation <ArrowRight size={16} /></a>
             </div>
             <OpenStatus className="ic-status enter enter-4" />
           </div>
@@ -87,11 +146,38 @@ export default function InternationalClients() {
         </div>
       </header>
 
+      <section id="online-consultation" className="ic-section oc-section" aria-labelledby="oc-title">
+        <div className="shell">
+          <div className="oc-card">
+            <div className="oc-copy">
+              <h2 className="section-index"><span>{idx()}</span>Online consultation</h2>
+              <p id="oc-title" className="oc-title">See a dentist online, <em>before you fly.</em></p>
+              <ul className="oc-points">
+                {onlineConsultation.points.map((x) => <li key={x}><Check size={20} />{x}</li>)}
+              </ul>
+              <div className="oc-cta">
+                <WhatsAppCTA label="Book an online consultation" message={consultMessage} variant="light" arrow />
+              </div>
+              <p className="oc-note">{onlineConsultation.note}</p>
+            </div>
+            <div className="oc-side">
+              <CallVisual />
+              <TimeBridge />
+            </div>
+          </div>
+          <Reveal as="ol" bare className="oc-steps stagger">
+            {onlineConsultation.steps.map((x, i) => (
+              <li key={x.title}><span className="data">{pad(i + 1)}</span><h3>{x.title}</h3><p>{x.body}</p></li>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
       {m && (
         <section className="ic-section" aria-labelledby="abroad-title">
           <div className="shell">
             <Reveal className="ic-head">
-              <h2 id="abroad-title" className="section-index"><span>01</span>Dental care abroad</h2>
+              <h2 id="abroad-title" className="section-index"><span>{idx()}</span>Dental care abroad</h2>
               <p className="ic-title">Why it is so hard to get to the dentist where you live.</p>
             </Reveal>
             <div className="ic-markets">
@@ -126,7 +212,7 @@ export default function InternationalClients() {
       <section className="ic-section ic-why" aria-labelledby="why-title">
         <div className="shell">
           <Reveal className="ic-head">
-            <h2 id="why-title" className="section-index"><span>{m ? '02' : '01'}</span>Why on your trip home</h2>
+            <h2 id="why-title" className="section-index"><span>{idx()}</span>Why on your trip home</h2>
             <p className="ic-title">Proper treatment, without the wait or the bill.</p>
           </Reveal>
           <Reveal as="ul" bare className="ic-why-grid stagger">
@@ -142,7 +228,7 @@ export default function InternationalClients() {
         <section className="ic-section" aria-labelledby="cost-title">
           <div className="shell">
             <Reveal className="ic-head">
-              <h2 id="cost-title" className="section-index"><span>{m ? '03' : '02'}</span>Compare the cost</h2>
+              <h2 id="cost-title" className="section-index"><span>{idx()}</span>Compare the cost</h2>
               <p className="ic-title">What the same treatment costs.</p>
             </Reveal>
             <Reveal className="ic-table-wrap">
@@ -176,7 +262,7 @@ export default function InternationalClients() {
       <section id="plan" className="ic-section ic-plan" aria-labelledby="plan-title">
         <div className="shell">
           <Reveal className="ic-head">
-            <h2 id="plan-title" className="section-index"><span>{pad((m ? 3 : 2) + (costRows.length ? 1 : 0))}</span>Plan around your stay</h2>
+            <h2 id="plan-title" className="section-index"><span>{idx()}</span>Plan around your stay</h2>
             <p className="ic-title">What usually fits the time you have.</p>
           </Reveal>
           <Reveal as="ol" bare className="ic-plan-grid stagger">
@@ -202,7 +288,7 @@ export default function InternationalClients() {
       <section className="ic-section" aria-labelledby="how-title">
         <div className="shell">
           <Reveal className="ic-head">
-            <h2 id="how-title" className="section-index"><span>{pad((m ? 4 : 3) + (costRows.length ? 1 : 0))}</span>How it works</h2>
+            <h2 id="how-title" className="section-index"><span>{idx()}</span>How it works</h2>
             <p className="ic-title">From your first message to your flight home.</p>
           </Reveal>
           <Reveal as="ol" bare className="ic-steps stagger">
@@ -221,7 +307,7 @@ export default function InternationalClients() {
       <section className="ic-section ic-faq" aria-labelledby="ic-faq-title">
         <div className="shell ic-faq-grid">
           <div>
-            <p className="section-index"><span>{pad((m ? 5 : 4) + (costRows.length ? 1 : 0))}</span>Questions</p>
+            <p className="section-index"><span>{idx()}</span>Questions</p>
             <h2 id="ic-faq-title" className="ic-title">Planning from abroad.</h2>
           </div>
           <FAQAccordion items={faqs} />

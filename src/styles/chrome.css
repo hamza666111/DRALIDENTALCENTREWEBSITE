@@ -1,6 +1,22 @@
 /* Site chrome: header, menu drawer, footer and the mobile booking bar.
    Imported last in App.tsx so it can refine the older page-level rules. */
 
+/* Info bar above the header: status on the left, clinic details on the right. */
+.site-topbar {
+  border-bottom: 1px solid rgba(214, 224, 227, .7);
+  background: linear-gradient(90deg, #e8f3f6, #f4fafc);
+}
+.site-topbar .shell { max-width: 1360px; }
+.site-topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 38px; }
+.site-topbar ul { display: flex; align-items: center; gap: 6px 26px; font-size: .8rem; color: #526671; }
+.site-topbar li, .site-topbar li > a { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.site-topbar li > a { min-height: 38px; transition: color var(--t1) ease; }
+.site-topbar li > a:hover { color: var(--color-action); }
+.site-topbar svg { color: #0788b8; flex-shrink: 0; }
+.site-topbar .data { font-size: .78rem; }
+@media (max-width: 1199px) { .site-topbar { display: none; } }
+@media (max-width: 1399px) { .site-topbar li:first-child { display: none; } }
+
 /* Header links: an underline that draws in from the left; the current page keeps it. */
 .nav-link::after {
   content: '';

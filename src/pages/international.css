@@ -132,3 +132,88 @@
   .ic-comet, .ic-ring, .ic-panel, .ic-panel li { animation: none !important; }
   .ic-comet { stroke-dashoffset: 0; opacity: 0; }
 }
+
+/* ── Online consultation ─────────────────────────────────────────── */
+.oc-section { background: linear-gradient(#fff, #f3fafd); }
+.oc-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  overflow: hidden;
+  padding: 44px;
+  border-radius: 28px;
+  color: #fff;
+  background:
+    radial-gradient(60% 70% at 100% 0%, rgba(95, 212, 245, .22), transparent 65%),
+    radial-gradient(50% 60% at 0% 100%, rgba(7, 136, 184, .25), transparent 65%),
+    linear-gradient(160deg, #10303c, #071419 75%);
+  box-shadow: 0 50px 90px -50px rgba(4, 22, 30, .8);
+}
+.oc-card::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(circle at 70% 40%, #000, transparent 75%); pointer-events: none; }
+.oc-card > * { position: relative; }
+.oc-card .section-index { color: #7fdcf7; }
+.oc-card .section-index > span:first-child { color: rgba(255, 255, 255, .5); }
+.oc-title { margin-top: 14px; font-family: var(--font-serif); font-size: clamp(2.2rem, 3.6vw, 3.4rem); line-height: 1.04; letter-spacing: -.02em; color: #fff !important; }
+.oc-title em { font-style: italic; background: linear-gradient(100deg, #7fdcf7, #e3f8ff 50%, #5fd4f5); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.oc-points { display: grid; gap: 10px; margin-top: 22px; }
+.oc-points li { display: flex; gap: 12px; color: rgba(255, 255, 255, .85); }
+.oc-points svg { flex-shrink: 0; color: #7fdcf7; }
+.oc-cta { margin-top: 26px; }
+.oc-note { margin-top: 18px; max-width: 56ch; font-size: .84rem; color: rgba(255, 255, 255, .55) !important; }
+
+/* Video-call mock-up */
+.oc-side { display: grid; gap: 16px; }
+.oc-call { position: relative; aspect-ratio: 16 / 11; padding: 14px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(10px); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7); }
+.oc-call-top { position: absolute; z-index: 2; left: 26px; right: 26px; top: 24px; display: flex; justify-content: space-between; align-items: center; font-size: .78rem; color: rgba(255, 255, 255, .85); }
+.oc-live { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(6, 20, 26, .55); font-weight: 600; }
+.oc-live i { width: 8px; height: 8px; border-radius: 50%; background: #ff5a5a; box-shadow: 0 0 0 0 rgba(255, 90, 90, .6); animation: oc-live 1.6s ease-out infinite; }
+@keyframes oc-live { to { box-shadow: 0 0 0 8px rgba(255, 90, 90, 0); } }
+.oc-tile { position: absolute; overflow: hidden; display: grid; place-items: center; border-radius: 16px; }
+.oc-tile-main { inset: 14px; background: radial-gradient(circle at 50% 40%, #1d5568, #0c2a35 70%); }
+.oc-tile-pip { right: 28px; bottom: 64px; width: 26%; aspect-ratio: 3 / 4; border: 2px solid rgba(255, 255, 255, .7); background: radial-gradient(circle at 50% 40%, #6d8f9a, #3a5560 75%); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .6); animation: oc-float 6s ease-in-out infinite; }
+@keyframes oc-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.oc-avatar { width: 46%; fill: rgba(255, 255, 255, .22); }
+.oc-tile-pip .oc-avatar { width: 70%; }
+.oc-name { position: absolute; left: 14px; bottom: 54px; padding: 3px 9px; border-radius: 6px; font-size: .74rem; color: #fff; background: rgba(6, 20, 26, .55); }
+.oc-tile-pip .oc-name { left: 6px; bottom: 6px; font-size: .66rem; }
+.oc-wave { position: absolute; left: 50%; bottom: 92px; display: flex; align-items: center; gap: 4px; height: 26px; translate: -50% 0; }
+.oc-wave i { width: 4px; height: 100%; border-radius: 4px; background: #7fdcf7; transform-origin: center; animation: oc-wave 1s ease-in-out infinite; }
+@keyframes oc-wave { 0%, 100% { scale: 1 .25; } 50% { scale: 1 1; } }
+.oc-call-bar { position: absolute; z-index: 2; left: 50%; bottom: 24px; display: flex; gap: 10px; translate: -50% 0; }
+.oc-call-bar i { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+.oc-call-bar .is-end { background: #e5484d; }
+
+/* Time zones */
+.oc-time { padding: 18px 20px; border-radius: 18px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.oc-clocks { display: flex; align-items: center; gap: 16px; }
+.oc-clocks p { display: flex; flex-direction: column; gap: 2px; color: #fff !important; }
+.oc-clocks .data:first-child { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.oc-clocks strong { font-size: 1.5rem; font-weight: 500; }
+.oc-bridge { position: relative; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(127, 220, 247, .2), #7fdcf7, rgba(127, 220, 247, .2)); }
+.oc-bridge::after { content: ''; position: absolute; top: -3px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: #9ee8ff; box-shadow: 0 0 10px #5fd4f5; animation: oc-travel 2.8s var(--ease) infinite; }
+@keyframes oc-travel { from { left: 0; } to { left: calc(100% - 7px); } }
+.oc-hours { margin-top: 12px; font-size: .86rem; color: rgba(255, 255, 255, .72) !important; }
+.oc-hours strong { color: #9ee8ff; font-weight: 500; }
+
+/* Steps under the card */
+.oc-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+.oc-steps > li { padding: 20px; border-radius: 18px; background: #fff; border: 1px solid #e1edf2; }
+.oc-steps .data { font-size: .78rem; color: #0788b8; }
+.oc-steps h3 { margin-top: 10px; font-family: var(--font-serif); font-weight: 400; font-size: 1.35rem; line-height: 1.15; color: #142c35; }
+.oc-steps p { margin-top: 6px; font-size: .88rem; }
+
+@media (max-width: 1023px) {
+  .oc-card { grid-template-columns: 1fr; padding: 32px; }
+  .oc-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .oc-card { padding: 24px 18px; border-radius: 22px; }
+  .oc-cta .btn { width: 100%; }
+  .oc-steps { grid-template-columns: 1fr; }
+  .oc-clocks strong { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-live i, .oc-tile-pip, .oc-wave i, .oc-bridge::after { animation: none; }
+}
