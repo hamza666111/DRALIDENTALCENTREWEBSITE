@@ -95,9 +95,13 @@ function ReviewMarquee({ items }: { items: Review[] }) {
 }
 
 export default function Results() {
-  const all = resultCases()
+  const raw = resultCases()
   const reviewList = resultReviews()
-  const treatments = useMemo(() => Array.from(new Set(all.map((c) => c.treatment))).map(getService).filter((s) => !!s), [all])
+  // Cases grouped by treatment (in order of first appearance), so a treatment's cases sit together.
+  const order = useMemo(() => Array.from(new Set(raw.map((c) => c.treatment))), [raw])
+  const all = useMemo(() => order.flatMap((t) => raw.filter((c) => c.treatment === t)), [raw, order])
+  const treatments = useMemo(() => order.map(getService).filter((s) => !!s), [order])
+  const countFor = (slug: string) => all.filter((c) => c.treatment === slug).length
   const initialT = new URLSearchParams(window.location.search).get('treatment')
   const [filter, setFilter] = useState<string>(initialT && all.some((c) => c.treatment === initialT) ? initialT : 'all')
   const list = filter === 'all' ? all : all.filter((c) => c.treatment === filter)
@@ -106,6 +110,12 @@ export default function Results() {
   const c = list[index] ?? list[0]
   const svc = c ? getService(c.treatment) : undefined
   const go = (d: number) => setIndex((i) => (i + d + list.length) % list.length)
+  // "Case 2 of 3" within the current case's treatment.
+  const siblings = c ? all.filter((x) => x.treatment === c.treatment) : []
+  const caseNo = c ? siblings.findIndex((x) => x.id === c.id) + 1 : 0
+  const groups = order
+    .map((t) => ({ slug: t, name: getService(t)?.name ?? t, items: list.map((x, i) => ({ x, i })).filter(({ x }) => x.treatment === t) }))
+    .filter((g) => g.items.length > 0)
   const preview = showPreviewNotices && (!hasPublishedCases || !hasReviews)
 
   return (
@@ -116,6 +126,7 @@ export default function Results() {
           <p className="eyebrow enter">Results &amp; reviews</p>
           <h1 className="enter enter-2">Real smiles. <em>Real words.</em></h1>
           <p className="rs-lead enter enter-3">Transformations shared with our patients’ permission, and what they say about their visits in their own words.</p>
+          {c && <a href="#transformations" className="rs-jump enter enter-4">See the transformations <ArrowRight size={16} /></a>}
           {preview && (
             <p role="note" className="rs-note enter enter-4">
               <strong>Layout preview.</strong> Items marked “Sample” are placeholders. Add consented cases and genuine Google reviews in <code>src/config/site.ts</code>; the page goes live once real content exists.
@@ -124,13 +135,13 @@ export default function Results() {
         </div>
 
         {c && (
-          <section className="shell relative rs-gallery" aria-labelledby="transform-title">
+          <section id="transformations" className="shell relative rs-gallery" aria-labelledby="transform-title">
             <div className="rs-gallery-head">
               <h2 id="transform-title" className="section-index"><span>01</span>Transformations</h2>
               {treatments.length > 1 && (
                 <div role="group" aria-label="Filter by treatment" className="rs-filters">
-                  <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
-                  {treatments.map((s) => <button key={s!.slug} type="button" aria-pressed={filter === s!.slug} onClick={() => setFilter(s!.slug)}>{s!.name}</button>)}
+                  <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All <span className="data">{all.length}</span></button>
+                  {treatments.map((s) => <button key={s!.slug} type="button" aria-pressed={filter === s!.slug} onClick={() => setFilter(s!.slug)}>{s!.name} <span className="data">{countFor(s!.slug)}</span></button>)}
                 </div>
               )}
             </div>
@@ -140,7 +151,7 @@ export default function Results() {
               <aside className="rs-info" key={`info-${c.id}`}>
                 <p className="rs-count data">{pad(index + 1)} / {pad(list.length)}</p>
                 <h3>{c.title}</h3>
-                {svc && <p className="rs-treat data">{svc.name}</p>}
+                {svc && <p className="rs-treat data">{svc.name}{siblings.length > 1 ? ` · case ${caseNo} of ${siblings.length}` : ''}</p>}
                 {c.summary && <p className="rs-summary">{c.summary}</p>}
                 {c.clinician && <p className="rs-by">Treated by {c.clinician}</p>}
                 <div className="rs-actions">
@@ -158,19 +169,26 @@ export default function Results() {
             </div>
 
             {list.length > 1 && (
-              <ul className="rs-thumbs" aria-label="All cases">
-                {list.map((x, i) => (
-                  <li key={x.id}>
-                    <button type="button" aria-current={i === index ? 'true' : undefined} onClick={() => setIndex(i)}>
-                      <span className="rs-thumb-img" aria-hidden>
-                        {x.before ? <img src={x.before} alt="" style={x.sampleBeforeFilter ? { filter: x.sampleBeforeFilter } : undefined} /> : <span className="rs-ph rs-ph-before" />}
-                        {x.after ? <img src={x.after} alt="" /> : <span className="rs-ph rs-ph-after" />}
-                      </span>
-                      <span className="rs-thumb-label">{getService(x.treatment)?.name ?? x.title}</span>
-                    </button>
-                  </li>
+              <div className="rs-thumbs" role="group" aria-label="All cases, grouped by treatment">
+                {groups.map((g) => (
+                  <div key={g.slug} className="rs-thumb-group">
+                    <p className="rs-group-label">{g.name} <span className="data">{g.items.length}</span></p>
+                    <ul>
+                      {g.items.map(({ x, i }, k) => (
+                        <li key={x.id}>
+                          <button type="button" aria-current={i === index ? 'true' : undefined} onClick={() => setIndex(i)} aria-label={`${g.name}, case ${k + 1} of ${g.items.length}`}>
+                            <span className="rs-thumb-img" aria-hidden>
+                              {x.before ? <img src={x.before} alt="" style={x.sampleBeforeFilter ? { filter: x.sampleBeforeFilter } : undefined} /> : <span className="rs-ph rs-ph-before" />}
+                              {x.after ? <img src={x.after} alt="" /> : <span className="rs-ph rs-ph-after" />}
+                              <span className="rs-thumb-no data">{pad(k + 1)}</span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
         )}
