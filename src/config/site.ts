@@ -1301,8 +1301,19 @@ export const resultCases = (): CaseStudy[] => (hasPublishedCases ? cases.filter(
 export const resultReviews = (): Review[] => (hasReviews ? reviews : showPreviewNotices ? sampleReviews : [])
 export const galleryVideos = (): Video[] => (hasVideos ? publishedVideos : showPreviewNotices ? sampleVideos : [])
 
-/** Development build (local preview). Same test as showPreviewNotices, which is declared further down. */
-const isDevPreview = import.meta.env?.DEV === true
+/**
+ * Show the complete site on the live link too, exactly as in local preview: labelled samples
+ * (stock photos, example cases, third-party videos), draft articles, "to confirm" notes,
+ * placeholder content and the assistant preview. Samples keep their "Sample" labels.
+ *
+ * The owner asked for this on 16 December 2026 to review the whole site on its live link.
+ * Set it to false before the real public launch: the live build then shows only real,
+ * confirmed content again (menus, pages and samples all follow automatically).
+ */
+export const previewOnLive = true
+
+/** Local preview, or the live site while previewOnLive is on. Every preview-only switch below uses this. */
+const isDevPreview = import.meta.env?.DEV === true || previewOnLive
 /** The Blog goes live (menu, sitemap) once at least one article has been clinically reviewed. */
 export const hasPublishedArticles = articles.some((a) => a.status === 'reviewed')
 
@@ -1337,17 +1348,17 @@ export const integrations = {
 }
 
 /**
- * Draft clinical content is visible while developing so it can be reviewed,
- * and excluded from production builds unless explicitly enabled.
+ * Draft clinical content (draft articles, placeholder profiles) is visible while previewing
+ * (locally, or live while previewOnLive is on) and hidden otherwise.
  */
-export const showDrafts: boolean = import.meta.env?.DEV === true
+export const showDrafts: boolean = isDevPreview
 
 /**
  * Internal review notices ("Draft — clinician review required", "Concept imagery",
- * layout previews, the chat preview) are shown while developing and hidden from
- * patients in production builds.
+ * layout previews, the chat preview) and labelled samples are shown while previewing
+ * (locally, or live while previewOnLive is on) and hidden from patients otherwise.
  */
-export const showPreviewNotices: boolean = import.meta.env?.DEV === true
+export const showPreviewNotices: boolean = isDevPreview
 
 export interface ArticleSection {
   id: string

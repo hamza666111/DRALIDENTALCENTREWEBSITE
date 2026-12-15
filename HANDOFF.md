@@ -27,7 +27,7 @@ Last updated: 16 December 2026 (`main` on GitHub: `hamza666111/DRALIDENTALCENTRE
 2. **No emojis anywhere on the website.**
 3. **Clinic content is real and must stay word for word.** Doctors' details, treatments, descriptions and prices in `src/config/site.ts` were supplied by the clinic. Only cosmetic edits (capitalisation, punctuation, headings) are allowed.
 4. **Never invent facts.** That means no fake reviews, patients, before/after results, statistics, credentials or claims. Figures about other countries (International page) must have a published source in `src/config/international.ts`.
-5. **Samples are for local preview only.** `src/config/previewSamples.ts` holds labelled samples (stock photos, invented reviews, third-party YouTube videos). They appear only in development builds and are removed from production builds automatically. Never make them public.
+5. **Samples stay labelled, and come off before launch.** `src/config/previewSamples.ts` holds labelled samples (stock photos, invented reviews, third-party YouTube videos). At the owner's request (16 December 2026) the live site currently shows the complete preview, samples and drafts included, so the owner can review it on the live link: `previewOnLive = true` in `src/config/site.ts`. Keep every sample labelled "Sample", and set `previewOnLive` to `false` before the real public launch.
 6. **Verify changes in the browser** at phone (375px) and desktop (1440px) sizes, and run the typecheck and build before saying something works.
 7. Use clear, plain language with the owner; they are not a developer.
 
@@ -84,7 +84,8 @@ index.html ─ main.tsx ─ (loads the current page's code) ─ App.tsx
 - **Browser-only code** (window, document, clocks, media queries) must not run during render, because pre-rendering has no browser. Use effects, or guard with `typeof window === 'undefined'`. Examples: `useMediaQuery` returns false on the server, and `OpenStatus` and the International clocks render nothing time-based on the server.
 - **SEO at runtime:** `src/lib/useSeo.ts` updates the head after client navigation, using the same `metaFor()` in `src/lib/seo.ts` that pre-rendering uses.
 - **Dev versus live behaviour** (all in `src/config/site.ts`):
-  - `showPreviewNotices` and `showDrafts` are true only in development builds: they show draft articles, internal notes and labelled samples.
+  - `previewOnLive` (currently `true`, at the owner's request) makes the live build behave like local preview. Set it to `false` before the real launch.
+  - `showPreviewNotices` and `showDrafts` are true in development builds and while `previewOnLive` is on: they show draft articles, internal notes, the assistant preview and labelled samples, and pre-rendering then also builds Results, Videos, Blog and draft articles.
   - `isDevPreview` makes Results, Videos and Blog appear in the menu while previewing.
   - On the live site the menu and sitemap use real content only: `hasResults` (consented cases or reviews), `hasVideos` (published videos), `hasPublishedArticles` (articles with `status: 'reviewed'`). `pageLaunch.internationalClients` controls the International page.
   - `resultCases()`, `resultReviews()` and `galleryVideos()` return real content, or samples in development.
@@ -282,12 +283,14 @@ As soon as real reviews, cases or videos exist, the samples disappear and the me
 | `65cfa41` | Team page: dentists as profile cards (photo, details, Book appointment) that shuffle in, kept clear of the floating buttons |
 | `09338ac` | Results gallery rebuilt as numbered treatment sections with a sticky "Find your treatment" bar and case cards |
 | `39f571a` | Google rating badge removed from the Home hero |
-| (next commit) | Guide updated: the site is on GitHub `main`; push only when the owner asks |
+| `18f3ea5` | Guide updated: the site is on GitHub `main`; push only when the owner asks |
+| (next commit) | `previewOnLive`: the live site shows the complete preview (labelled samples, drafts, notes, assistant) until the real launch |
 
 ---
 
 ## 13. Open items (need the clinic or owner)
 
+- [ ] Before the real launch: set `previewOnLive` to `false` in `src/config/site.ts` (hides samples, drafts and internal notes from the live site).
 - [ ] Live domain: set `VITE_SITE_URL` (section 3).
 - [x] Genuine Google reviews: 96 added (section 10). Google shows only about 100 of the 152 without signing in; the rest can be added later.
 - [ ] Consented before/after cases, the clinic's own videos, and reviewed articles (section 10).

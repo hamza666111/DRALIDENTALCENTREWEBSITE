@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import MobileBookingBar from './components/MobileBookingBar'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 import ChatWidget from './chat/ChatWidget'
@@ -14,7 +14,7 @@ import './styles/chrome.css'
 
 /**
  * The assistant only appears to patients once a live backend is connected. Until then
- * its sample-reply preview is available in development builds for review.
+ * its sample-reply preview shows while previewing (locally, or live while previewOnLive is on).
  */
 const showAssistant = (chatConfig.mode === 'live' && !!chatConfig.backendUrl) || showPreviewNotices
 
@@ -23,6 +23,10 @@ function Shell() {
   const route = useMemo(() => matchRoute(path), [path])
   const mainRef = useRef<HTMLElement>(null)
   const first = useRef(true)
+  // The assistant reads the browser window as it renders, so it is added once the page runs
+  // in a browser (never in the pre-rendered HTML).
+  const [inBrowser, setInBrowser] = useState(false)
+  useEffect(() => setInBrowser(true), [])
   useSeo(route, path)
   useSpotlight()
 
@@ -45,7 +49,7 @@ function Shell() {
       <SiteFooter />
       <MobileBookingBar treatment={treatment} />
       <FloatingWhatsApp />
-      {showAssistant && <ChatWidget />}
+      {showAssistant && inBrowser && <ChatWidget />}
     </>
   )
 }

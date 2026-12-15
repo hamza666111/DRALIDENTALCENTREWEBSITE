@@ -5,7 +5,7 @@
  */
 import { renderToString } from 'react-dom/server'
 import App from './App'
-import { articles, hasPublishedArticles, hasResults, hasVideos, pageLaunch, seo, services } from './config/site'
+import { articles, hasPublishedArticles, hasResults, hasVideos, pageLaunch, seo, services, showDrafts, showPreviewNotices } from './config/site'
 import { matchRoute } from './lib/router'
 import { absolute, metaFor } from './lib/seo'
 import { loadAllPages } from './routes'
@@ -16,11 +16,12 @@ export const prepare = () => loadAllPages()
 export function paths(): string[] {
   const list = ['/', '/services/', ...services.map((s) => `/services/${s.slug}/`), '/team/', '/about/', '/contact/', '/privacy/', '/accessibility/']
   if (pageLaunch.internationalClients) list.push('/international-clients/')
-  if (hasResults) list.push('/results/')
-  if (hasVideos) list.push('/videos/')
-  if (hasPublishedArticles) {
+  // While previewing (previewOnLive), pages with only samples or drafts are built too.
+  if (hasResults || showPreviewNotices) list.push('/results/')
+  if (hasVideos || showPreviewNotices) list.push('/videos/')
+  if (hasPublishedArticles || showDrafts) {
     list.push('/blog/')
-    for (const a of articles) if (a.status === 'reviewed') list.push(`/blog/${a.slug}/`)
+    for (const a of articles) if (a.status === 'reviewed' || showDrafts) list.push(`/blog/${a.slug}/`)
   }
   return list
 }

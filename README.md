@@ -60,7 +60,7 @@ Everything editable is in this one file. Unknown values are `null` and render as
 
 - Per-route title, description, Open Graph, canonical and JSON-LD: `src/lib/seo.ts` + `src/lib/useSeo.ts`.
 - **Going live:** set `VITE_SITE_URL` to the site's address (no trailing slash), for example `VITE_SITE_URL=https://www.your-domain.com` in a `.env.production` file or in the host's environment settings, then build. That one setting turns on indexing (`index, follow`), canonical links, the sitemap and an indexable `robots.txt`. Without it every page is `noindex` and no canonical links are written.
-- Draft articles are excluded from production builds (`showDrafts` is only true in dev). Unreviewed service pages and the 404 are always `noindex`. Blog search/filter state is not in the URL, so there are no crawlable filter variants.
+- Draft articles, labelled samples and internal notes show in dev, and on the live site while `previewOnLive` is `true` in `src/config/site.ts` (currently on, at the owner's request; turn it off before the real launch). Unreviewed service pages and the 404 are always `noindex`. Blog search/filter state is not in the URL, so there are no crawlable filter variants.
 - Structured data: `Dentist` only when a verified address and domain exist; `BreadcrumbList` on inner pages; `Article` only for reviewed articles, with author/date/reviewer only when supplied. No review-star markup.
 
 ### Pre-rendered HTML
