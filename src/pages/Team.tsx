@@ -1,12 +1,53 @@
+import { useEffect, useRef, useState } from 'react'
 import ArchLine from '../components/ArchLine'
+import TeamSpotlight from '../components/TeamSpotlight'
 import BookingPanel from '../components/BookingPanel'
 import ClinicianProfile, { displayName } from '../components/ClinicianProfile'
 import { ArrowRight } from '../components/Icons'
 import { images } from '../config/site'
 import { visibleClinicians } from '../lib/clinicians'
+import './team.css'
+
+/** True while the media query matches. */
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const sync = () => setMatches(mq.matches)
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [query])
+  return matches
+}
 
 export default function Team() {
   const team = visibleClinicians()
+
+  // Hover preview: mouse users on wide screens only. `shown` keeps the last dentist on
+  // screen while the panel animates closed.
+  const canPreview = useMediaQuery('(hover: hover) and (pointer: fine) and (min-width: 1024px)')
+  const [active, setActive] = useState<number | null>(null)
+  const [shown, setShown] = useState(0)
+  const closeTimer = useRef<number | undefined>(undefined)
+  const cancelClose = () => window.clearTimeout(closeTimer.current)
+  const openAt = (i: number) => {
+    if (!canPreview) return
+    cancelClose()
+    setActive(i)
+    setShown(i)
+  }
+  const scheduleClose = () => {
+    cancelClose()
+    closeTimer.current = window.setTimeout(() => setActive(null), 320)
+  }
+  useEffect(() => {
+    if (active === null) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setActive(null) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [active])
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
+  useEffect(() => { if (!canPreview) setActive(null) }, [canPreview])
 
   return (
     <>
@@ -14,9 +55,10 @@ export default function Team() {
         <div className="aurora" aria-hidden />
         <ArchLine className="absolute -left-1/4 -top-10 h-[380px] w-[150%] opacity-70" />
         <div className="shell relative py-12 md:py-16 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="team-hero grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12" data-spotlight={active !== null ? 'on' : undefined}>
             {/* Left Column: Headings & Clinical Overview */}
-            <div className="lg:col-span-7">
+            <div className="relative lg:col-span-7">
+              <div className="team-hero-copy">
               <p className="eyebrow enter mb-4">The people behind your care</p>
               <h1 className="display enter enter-2 text-ink">Meet your dentist.</h1>
               <div
@@ -32,6 +74,18 @@ export default function Team() {
                 </p>
               </div>
               <p className="enter enter-3 mt-4 max-w-[46ch] text-muted">Get to know our clinicians, their qualifications and the areas of care they focus on.</p>
+              {canPreview && team.length > 0 && <p className="team-hover-hint data enter enter-4" aria-hidden>Hover over a dentist for a quick look →</p>}
+              </div>
+              {canPreview && team.length > 0 && (
+                <TeamSpotlight
+                  clinician={team[shown] ?? null}
+                  index={shown}
+                  total={team.length}
+                  open={active !== null}
+                  onEnter={cancelClose}
+                  onLeave={scheduleClose}
+                />
+              )}
             </div>
 
             {/* Right Column: Floating Dentist Profiles Covering the Empty Space */}
@@ -43,7 +97,7 @@ export default function Team() {
                   aria-hidden="true"
                 />
 
-                <nav aria-label="Meet the team" className="relative flex flex-col gap-3.5 sm:gap-4 w-full">
+                <nav aria-label="Meet the team" className="relative flex flex-col gap-3.5 sm:gap-4 w-full" onMouseLeave={scheduleClose}>
                   <div className="flex items-center justify-between px-1">
                     <p className="data text-[0.75rem] uppercase tracking-[0.14em] text-muted">
                       Clinical Practitioners
@@ -58,9 +112,11 @@ export default function Team() {
                     {team.map((c, i) => {
                       const floatClass = i === 0 ? 'animate-float-1' : i === 1 ? 'animate-float-2 lg:translate-x-3' : 'animate-float-3'
                       return (
-                        <li key={c.id} className={floatClass}>
+                        <li key={c.id} className={`${floatClass} ${active === i ? 'is-active' : ''}`} onMouseEnter={() => openAt(i)}>
                           <a
                             href={`#${c.slug}`}
+                            onFocus={() => openAt(i)}
+                            onBlur={scheduleClose}
                             className="group spotlight flex items-center gap-4 rounded-[16px] border border-line bg-surface/90 p-3 sm:p-3.5 shadow-[0_10px_26px_-10px_rgba(17,23,25,0.08)] backdrop-blur-md transition-all duration-300 hover:border-[#9fd4e7] hover:bg-surface hover:shadow-[0_18px_36px_-10px_rgba(0,107,145,0.18)] hover:-translate-y-0.5"
                           >
                             <span className="relative h-16 w-16 sm:h-[68px] sm:w-[68px] shrink-0 overflow-hidden rounded-[14px] bg-[#e4ebee] ring-2 ring-line/80 transition-all duration-300 group-hover:ring-action/40">
