@@ -14,10 +14,12 @@ import {
   Pin,
   Tooth,
 } from "../components/Icons"
+import GoogleRating, { Stars } from "../components/GoogleRating"
 import OpenStatus from "../components/OpenStatus"
 import Reveal from "../components/Reveal"
 import WhatsAppCTA from "../components/WhatsAppCTA"
-import { cases, clinic, images, pricing, reviews, services, showPreviewNotices } from "../config/site"
+import { featuredReviews } from "../config/googleReviews"
+import { cases, clinic, images, integrations, pricing, services, showPreviewNotices } from "../config/site"
 import { Link } from "../lib/router"
 import { visibleArticles } from "../lib/articles"
 import { publishedClinicians } from "../lib/clinicians"
@@ -124,12 +126,14 @@ export default function Home() {
   )
   const articles = visibleArticles()
   const consentedCases = cases.filter((c) => c.consentConfirmed)
+  const summary = integrations.reviewSummary
   return (
     <div className="home-page">
       <section className="home-hero" aria-labelledby="hero-title">
         <div className="aurora" aria-hidden />
         <div className="home-shell home-hero-grid">
           <div className="home-hero-copy">
+            <GoogleRating className="home-hero-rating enter" />
             <h1 id="hero-title" className="enter">
               <span className="home-h1-context">Dental care in Lahore</span>Feel
               at ease.
@@ -288,6 +292,65 @@ export default function Home() {
           </Link>
         </div>
       </section>
+      {summary && featuredReviews.length > 0 && (
+        <section className="home-section home-reviews" aria-labelledby="reviews-title">
+          <div className="home-shell home-reviews-grid">
+            <Reveal className="home-reviews-intro">
+              <p className="eyebrow">Patient reviews</p>
+              <h2 id="reviews-title">
+                Rated <em>{summary.score.toFixed(1)}</em> out of 5 by our patients on Google.
+              </h2>
+              <div className="home-score">
+                <span className="home-score-num data">{summary.score.toFixed(1)}</span>
+                <div>
+                  <Stars n={Math.round(summary.score)} size={20} />
+                  <p>
+                    From <strong>{summary.count}</strong> {summary.source} reviews
+                    <span className="home-score-date"> · as of {summary.checked}</span>
+                  </p>
+                </div>
+              </div>
+              <p>
+                Every review on this site is copied word for word from our
+                Google profile.
+              </p>
+              <div className="home-reviews-actions">
+                <Link to="/results/#reviews" className="btn btn-primary">
+                  Read all reviews <ArrowRight size={18} />
+                </Link>
+                <a
+                  href={summary.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
+                  See them on Google <ArrowRight size={16} />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
+            </Reveal>
+            <Reveal as="ul" bare className="home-review-cards stagger">
+              {featuredReviews.slice(0, 4).map((r) => (
+                <li key={r.author}>
+                  <figure>
+                    {r.rating ? <Stars n={r.rating} size={14} /> : null}
+                    <blockquote>{r.text}</blockquote>
+                    <figcaption>
+                      <span className="home-review-avatar" aria-hidden>
+                        {r.author.trim().charAt(0).toUpperCase()}
+                      </span>
+                      <span>
+                        <strong>{r.author}</strong>
+                        <span className="data">{r.source} · {r.date}</span>
+                      </span>
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </Reveal>
+          </div>
+        </section>
+      )}
       {team.length > 0 && (
         <section
           className="home-section home-team"
@@ -502,36 +565,17 @@ export default function Home() {
           </div>
         </div>
       </section>
-      {(reviews.length > 0 || consentedCases.length > 0) && (
+      {consentedCases.length > 0 && (
         <section className="home-section" aria-labelledby="stories-title">
           <div className="home-shell">
             <p className="eyebrow">Patient stories</p>
             <h2 id="stories-title">
-              Real experiences, shared with permission.
+              Real results, shared with permission.
             </h2>
             <p>
-              We only publish genuine reviews and cases with documented patient
-              consent.
+              We only publish cases with documented patient consent.
             </p>
             <div className="home-stories-grid">
-              {reviews.map((r, i) => (
-                <figure key={`${r.author}-${i}`}>
-                  <blockquote>{r.text}</blockquote>
-                  <figcaption>
-                    {r.author} · {r.source} · <time>{r.date}</time>
-                    {r.url && (
-                      <a
-                        href={r.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-link"
-                      >
-                        View original <ArrowRight size={16} />
-                      </a>
-                    )}
-                  </figcaption>
-                </figure>
-              ))}
               {consentedCases.map((c) => (
                 <article key={c.title}>
                   <h3>{c.title}</h3>
@@ -553,11 +597,6 @@ export default function Home() {
                 </article>
               ))}
             </div>
-            {reviews.length > 0 && (
-              <Link to="/results/" className="text-link">
-                Read patient reviews <ArrowRight size={16} />
-              </Link>
-            )}
           </div>
         </section>
       )}

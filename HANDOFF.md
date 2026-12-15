@@ -115,6 +115,7 @@ src/
     servicesPage.ts            "What brings you in?" concerns and Services FAQs
     international.ts           International page: country facts, cost table, sources, stay plans,
                                steps, FAQs, online consultation
+    googleReviews.ts           Genuine Google reviews, the Google rating and profile link
     previewSamples.ts          Development-only samples (cases, reviews, videos)
     chat.ts                    Assistant mode ('preview' | 'live') and backendUrl
   lib/
@@ -214,13 +215,13 @@ All content is in `src/config/`. After editing, run the typecheck and check the 
 
 **Treatments** (`services` in `site.ts`): each has `slug`, `name`, `category`, `summary`, `headline`, `intro`, `geoDirectAnswer` (the "In short" box), and `fee: { amount, max, from, basis }`. They also carry `costFactors`, `priceOptions` (for example the crown types), `feeNotes`, `overview`, `sections` (clinic content blocks with `style: 'list' | 'numbered' | 'checks' | 'myths'`), `ctaTitle`, `related` and `articles`. Fees are formatted by `formatFee` and `formatFeeWithBasis` (for example "PKR 3,500 – 7,000"). Old slugs redirect through `slugAliases`. All treatments are real and `confirmed: true`, except Removable Dentures, which still uses earlier draft copy and an unconfirmed fee.
 
-**Reviews** (`reviews`): copy genuine Google reviews word for word.
+**Reviews** (`src/config/googleReviews.ts`): 96 genuine Google reviews, copied word for word on 16 December 2026 (emojis removed, spacing fixed, nothing reworded), newest first. The same file holds `googleRating` (5.0 from 152 reviews, with the month it was checked) and `googleProfileUrl`. When adding reviews, update the score, count and month together. Add new ones at the top in this format:
 
 ```ts
-{ author: 'Name as on Google', source: 'Google', date: 'November 2026', rating: 5, url: 'https://…', text: '…exact text…' }
+{ author: 'Name as on Google', date: 'November 2026', rating: 5, text: '…exact text…' },
 ```
 
-Also set `integrations.googleReviewsUrl` (the "Read all reviews on Google" link) and `integrations.reviewSubmitUrl` (the "Leave a review" link).
+`featuredReviews` picks the reviews shown on Home. The rating badge (`components/GoogleRating.tsx`) appears in the Home hero, the desktop info bar and the Results hero, and links to `/results/#reviews`. Still unset: `integrations.reviewSubmitUrl` (the "Leave a review" link; copy it from the clinic's Google Business Profile, under "Ask for reviews").
 
 **Before/after cases** (`cases`): only with documented patient consent. Put photos in `public/results/`, with before and after framed the same way.
 
@@ -276,14 +277,16 @@ As soon as real reviews, cases or videos exist, the samples disappear and the me
 | `bc0cc72` | Realistic development-only samples (Unsplash photos, sample reviews, YouTube videos) |
 | `bcf2390` | Results gallery fits one screen; cases grouped by treatment |
 | `354c1ea` | Pre-rendering, code splitting, self-hosted fonts, 3 KB logo, WebP portraits, Blog gating, indexing gated on the domain, copy and alt text fixes |
-| (next commit) | Audit fixes: robots/sitemap without a domain, shorter titles and descriptions, noscript heading, small text and tap targets, this guide |
+| `2bcc9d5` | Audit fixes: robots/sitemap without a domain, shorter titles and descriptions, noscript heading, small text and tap targets, this guide |
+| (next commit) | 96 Google reviews; 5.0 Google rating badge (Home hero, info bar, Results); Home reviews band after treatments; full review list on Results; menu label "Results / Reviews" |
 
 ---
 
 ## 13. Open items (need the clinic or owner)
 
 - [ ] Live domain: set `VITE_SITE_URL` (section 3).
-- [ ] Genuine Google reviews, consented before/after cases, the clinic's own videos, and reviewed articles (section 10).
+- [x] Genuine Google reviews: 96 added (section 10). Google shows only about 100 of the 152 without signing in; the rest can be added later.
+- [ ] Consented before/after cases, the clinic's own videos, and reviewed articles (section 10).
 - [ ] Real clinic and treatment-room photos to replace the Unsplash stock images (`images` in `site.ts`, service `image` fields, About gallery).
 - [ ] Confirm that wisdom tooth surgery is performed by a registered oral and maxillofacial surgeon (the clinic's own text says so; the Team page calls Dr Usman Tariq a dental surgeon).
 - [ ] Removable Dentures: clinic text and fee are still missing.

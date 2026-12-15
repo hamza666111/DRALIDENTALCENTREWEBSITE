@@ -88,7 +88,23 @@
 .rs-thumb-label { font-size: .8rem; font-weight: 600; }
 
 /* ── Reviews ─────────────────────────────────────────────────────── */
-.rv-section { padding: 72px 0 80px; background: linear-gradient(#f3fafd, #fff); overflow: hidden; }
+.rv-section { padding: 72px 0 80px; background: linear-gradient(#f3fafd, #fff); overflow: hidden; scroll-margin-top: 72px; }
+.rs-rating { margin-top: 22px; }
+.rs-rating + .rs-jump { margin-left: 18px; }
+
+/* Full list of reviews below the drifting rows. */
+.rv-all { margin-top: 64px; }
+.rv-all-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid #e1edf2; }
+.rv-all-head h3 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(1.8rem, 2.6vw, 2.4rem); line-height: 1.1; color: var(--color-ink); }
+.rv-all-head .data { font-size: .75rem; color: var(--color-muted); }
+.rv-grid { display: flex; gap: 18px; align-items: flex-start; }
+.rv-col { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; gap: 18px; }
+.rv-col > li { border-radius: 18px; }
+.rv-col > li:focus-visible { outline: 3px solid var(--color-action); outline-offset: 3px; }
+.rv-card.is-full blockquote { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.rv-card.is-full:hover { translate: none; }
+.rv-more { display: flex; justify-content: center; margin-top: 30px; }
+.rv-more .data { font-size: .8rem; opacity: .75; }
 .rv-head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 34px; }
 .rv-title { margin-top: 12px; font-family: var(--font-serif); font-size: clamp(2.2rem, 3.4vw, 3.3rem); line-height: 1.05; letter-spacing: -.02em; color: var(--color-ink); }
 .rv-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }

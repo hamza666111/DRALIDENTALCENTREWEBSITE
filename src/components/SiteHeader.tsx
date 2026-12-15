@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { clinic, navItems } from '../config/site'
 import { isActive, Link, useRouter } from '../lib/router'
 import { Close, Clock, Menu, Phone, Pin } from './Icons'
+import GoogleRating from './GoogleRating'
 import Logo from './Logo'
 import OpenStatus from './OpenStatus'
 import WhatsAppCTA from './WhatsAppCTA'
@@ -64,7 +65,10 @@ export default function SiteHeader() {
           scrolls away, so the sticky header stays 72px tall. */}
       <div className="site-topbar">
         <div className="shell site-topbar-inner">
-          <OpenStatus />
+          <div className="site-topbar-lead">
+            <OpenStatus />
+            <GoogleRating compact />
+          </div>
           <ul>
             {clinic.address && (
               <li>
@@ -73,7 +77,7 @@ export default function SiteHeader() {
                 </a>
               </li>
             )}
-            {clinic.openingHours?.map((h) => <li key={h.days}><Clock size={13} />{h.days} · <span className="data">{h.hours}</span></li>)}
+            {clinic.openingHours?.map((h) => <li key={h.days} className={h.hours === 'Closed' ? 'site-topbar-closed' : undefined}><Clock size={13} />{h.days} · <span className="data">{h.hours}</span></li>)}
             {clinic.phone && <li><a href={phoneHref()!}><Phone size={13} /><span className="data">{phoneLocal()}</span></a></li>}
           </ul>
         </div>

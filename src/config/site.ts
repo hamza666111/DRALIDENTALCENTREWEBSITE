@@ -4,6 +4,7 @@
  * as unconfirmed. Presentation components read from here only.
  */
 import { sampleCases, sampleReviews, sampleVideos } from './previewSamples'
+import { googleProfileUrl, googleRating, googleReviews } from './googleReviews'
 
 export type Category = 'preventive' | 'restorative' | 'cosmetic'
 
@@ -1147,9 +1148,9 @@ export interface Review {
 }
 /**
  * Only genuine, attributable reviews, copied word for word from their source (for example
- * the clinic's Google Business profile). No scores are shown until real data exists.
+ * the clinic's Google Business profile). The list itself lives in googleReviews.ts.
  */
-export const reviews: Review[] = []
+export const reviews: Review[] = googleReviews
 
 export interface CaseStudy {
   /** Stable id for links, e.g. 'veneers-001'. */
@@ -1310,7 +1311,7 @@ export const navItems = [
   { label: 'Services', to: '/services/' },
   // On the live site these appear only once there is real content, so the menu never leads to
   // an empty page. While previewing locally (development builds) they always show.
-  ...(hasResults || isDevPreview ? [{ label: 'Results', to: '/results/' }] : []),
+  ...(hasResults || isDevPreview ? [{ label: 'Results / Reviews', to: '/results/' }] : []),
   ...(pageLaunch.internationalClients ? [{ label: 'International Clients', to: '/international-clients/' }] : []),
   { label: 'Team', to: '/team/' },
   { label: 'About', to: '/about/' },
@@ -1325,10 +1326,10 @@ export const navItems = [
 export const integrations = {
   /** Verified URL where patients can leave a review (e.g. Google Business profile). */
   reviewSubmitUrl: null as string | null,
-  /** Verified summary score, only if supplied with its source. */
-  reviewSummary: null as { score: number; count: number; source: string; url: string } | null,
+  /** Verified summary score, with its source and the month it was read. Set in googleReviews.ts. */
+  reviewSummary: { ...googleRating, source: 'Google', url: googleProfileUrl } as { score: number; count: number; checked: string; source: string; url: string } | null,
   /** The clinic's Google reviews page, for "Read all reviews on Google". */
-  googleReviewsUrl: null as string | null,
+  googleReviewsUrl: googleProfileUrl as string | null,
   /** Endpoint that accepts appointment-request POSTs (JSON). null = no backend connected. */
   appointmentEndpoint: null as string | null,
   /** External directions link (e.g. Google Maps URL) for the verified address. */

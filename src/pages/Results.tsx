@@ -1,11 +1,13 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowRight } from '../components/Icons'
 import Reveal from '../components/Reveal'
 import WhatsAppCTA from '../components/WhatsAppCTA'
 import { getService, hasPublishedCases, hasReviews, integrations, resultCases, resultReviews, showPreviewNotices, type CaseStudy, type Review } from '../config/site'
 import { Link } from '../lib/router'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { bookingMessage } from '../lib/whatsapp'
 import BookingBand from '../components/BookingBand'
+import GoogleRating, { Stars } from '../components/GoogleRating'
 import './results.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -30,20 +32,10 @@ export function Compare({ c, compact = false }: { c: CaseStudy; compact?: boolea
   )
 }
 
-function Stars({ n }: { n: number }) {
-  return (
-    <span className="rv-stars" role="img" aria-label={`${n} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} viewBox="0 0 20 20" width="16" height="16" aria-hidden className={i < n ? 'on' : ''}><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="currentColor" /></svg>
-      ))}
-    </span>
-  )
-}
-
-function ReviewCard({ r }: { r: Review }) {
+function ReviewCard({ r, full = false }: { r: Review; full?: boolean }) {
   const initial = r.author.trim().charAt(0).toUpperCase()
   return (
-    <figure className="rv-card">
+    <figure className={`rv-card ${full ? 'is-full' : ''}`}>
       {showPreviewNotices && !hasReviews && <span className="rv-sample">Sample</span>}
       <div className="rv-head">
         <span className="rv-avatar" aria-hidden>{initial}</span>
@@ -52,8 +44,8 @@ function ReviewCard({ r }: { r: Review }) {
           <span className="data">{r.source} · {r.date}</span>
         </figcaption>
       </div>
-      {r.rating ? <Stars n={r.rating} /> : null}
-      <blockquote>{r.text}</blockquote>
+      {r.rating ? <Stars n={r.rating} className="rv-stars" /> : null}
+      <blockquote dir="auto">{r.text}</blockquote>
       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" className="rv-link">Read on {r.source}<span className="sr-only"> (opens in a new tab)</span></a>}
     </figure>
   )
@@ -94,6 +86,51 @@ function ReviewMarquee({ items }: { items: Review[] }) {
   )
 }
 
+/**
+ * Every review, 12 at a time, in masonry columns: review i goes to column i % n, so reading
+ * across stays newest first and "Show more" only adds to the bottom of each column. It then
+ * moves focus to the first new review.
+ */
+function AllReviews({ items }: { items: Review[] }) {
+  const step = 12
+  const [shown, setShown] = useState(step)
+  const wide = useMediaQuery('(min-width: 1024px)')
+  const mid = useMediaQuery('(min-width: 680px)')
+  const cols = wide ? 3 : mid ? 2 : 1
+  const listRef = useRef<HTMLDivElement>(null)
+  const firstNew = useRef<number | null>(null)
+  useEffect(() => {
+    if (firstNew.current === null) return
+    listRef.current?.querySelector<HTMLElement>(`[data-i="${firstNew.current}"]`)?.focus()
+    firstNew.current = null
+  }, [shown])
+  const more = () => { firstNew.current = shown; setShown((n) => Math.min(n + step, items.length)) }
+  const left = items.length - shown
+  const visible = items.slice(0, shown).map((r, i) => ({ r, i }))
+  return (
+    <div className="shell rv-all">
+      <div className="rv-all-head">
+        <h3>All {items.length} reviews</h3>
+        <p className="data">Newest first · copied word for word from Google</p>
+      </div>
+      <div ref={listRef} className="rv-grid">
+        {Array.from({ length: cols }, (_, c) => (
+          <ul key={c} className="rv-col">
+            {visible.filter(({ i }) => i % cols === c).map(({ r, i }) => <li key={`${r.author}-${i}`} data-i={i} tabIndex={-1}><ReviewCard r={r} full /></li>)}
+          </ul>
+        ))}
+      </div>
+      {left > 0 && (
+        <div className="rv-more">
+          <button type="button" className="btn btn-secondary" onClick={more}>
+            Show more reviews <span className="data">({left} more)</span>
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Results() {
   const raw = resultCases()
   const reviewList = resultReviews()
@@ -125,11 +162,12 @@ export default function Results() {
         <div className="shell relative">
           <p className="eyebrow enter">Results &amp; reviews</p>
           <h1 className="enter enter-2">Real smiles. <em>Real words.</em></h1>
-          <p className="rs-lead enter enter-3">Transformations shared with our patients’ permission, and what they say about their visits in their own words.</p>
+          <p className="rs-lead enter enter-3">{c ? 'Transformations shared with our patients’ permission, and what they say about their visits in their own words.' : 'What our patients say about their visits, in their own words, copied from our Google profile.'}</p>
+          {hasReviews && <GoogleRating tone="dark" className="rs-rating enter enter-3" />}
           {c && <a href="#transformations" className="rs-jump enter enter-4">See the transformations <ArrowRight size={16} /></a>}
           {preview && (
             <p role="note" className="rs-note enter enter-4">
-              <strong>Layout preview.</strong> Items marked “Sample” are placeholders. Add consented cases and genuine Google reviews in <code>src/config/site.ts</code>; the page goes live once real content exists.
+              <strong>Layout preview.</strong> Items marked “Sample” are placeholders. Add {hasReviews ? 'consented before/after cases' : 'consented cases and genuine Google reviews'} in <code>src/config/site.ts</code>{hasPublishedCases || hasReviews ? '; samples disappear once real items exist.' : '; the page goes live once real content exists.'}
             </p>
           )}
         </div>
@@ -195,21 +233,22 @@ export default function Results() {
       </header>
 
       {reviewList.length > 0 && (
-        <section className="rv-section" aria-labelledby="reviews-title">
+        <section id="reviews" className="rv-section" aria-labelledby="reviews-title">
           <Reveal className="shell rv-head-row">
             <div>
               <h2 id="reviews-title" className="section-index"><span>{c ? '02' : '01'}</span>Patient reviews</h2>
               <p className="rv-title">What patients say on Google.</p>
             </div>
             <div className="rv-cta">
-              {integrations.reviewSummary && (
-                <p className="rv-summary"><span className="data">{integrations.reviewSummary.score.toFixed(1)}</span> <Stars n={Math.round(integrations.reviewSummary.score)} /> <span>{integrations.reviewSummary.count} reviews on {integrations.reviewSummary.source}</span></p>
+              {integrations.reviewSummary && hasReviews && (
+                <p className="rv-summary"><span className="data">{integrations.reviewSummary.score.toFixed(1)}</span> <Stars n={Math.round(integrations.reviewSummary.score)} className="rv-stars" /> <span>{integrations.reviewSummary.count} reviews on {integrations.reviewSummary.source}</span></p>
               )}
               {integrations.googleReviewsUrl && <a href={integrations.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">Read all reviews on Google<span className="sr-only"> (opens in a new tab)</span></a>}
               {integrations.reviewSubmitUrl && <a href={integrations.reviewSubmitUrl} target="_blank" rel="noopener noreferrer" className="text-link">Leave a review <ArrowRight size={16} /><span className="sr-only"> (opens in a new tab)</span></a>}
             </div>
           </Reveal>
-          <ReviewMarquee items={reviewList} />
+          <ReviewMarquee items={reviewList.slice(0, 20)} />
+          {reviewList.length > 6 && <AllReviews items={reviewList} />}
         </section>
       )}
 

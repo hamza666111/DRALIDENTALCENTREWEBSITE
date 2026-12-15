@@ -236,3 +236,24 @@
 html[data-prerendered] :is(.enter, .hero-img-in, .services-hero-image img, .services-hero-chip, .home-hero-chip, .rs-stage-compare, .rs-info) { animation: none !important; }
 /* Desktop shows the concern explorer once the app loads; keep the space instead of the phone tiles. */
 @media (min-width: 1024px) { html[data-prerendered] .cx-tiles { visibility: hidden; min-height: 560px; } }
+
+/* Google rating badge (GoogleRating): used in the hero, the info bar and the Results page. */
+.g-stars { display: inline-flex; gap: 2px; color: #d7dee1; }
+.g-stars .on { color: #f5b400; }
+.g-rating { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #fff; border: 1px solid #e1edf2; box-shadow: 0 12px 28px -20px rgba(10, 34, 48, .45); font-size: .88rem; color: #33505c; white-space: nowrap; transition: border-color var(--t2) ease, translate var(--t2) var(--ease), box-shadow var(--t2) ease; }
+.g-rating:hover { border-color: #f3d27a; translate: 0 -2px; box-shadow: 0 16px 32px -20px rgba(10, 34, 48, .5); }
+.g-rating-score { display: inline-grid; place-items: center; min-width: 40px; height: 32px; padding: 0 10px; border-radius: 999px; background: linear-gradient(135deg, #ffd45c, #f5b400); color: #3a2a00; font-size: .9rem; font-weight: 700; }
+.g-rating-text strong { color: var(--color-ink); font-weight: 700; }
+.g-rating.is-dark { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); box-shadow: none; color: rgba(255, 255, 255, .8); }
+.g-rating.is-dark:hover { border-color: rgba(255, 212, 92, .6); }
+.g-rating.is-dark .g-stars { color: rgba(255, 255, 255, .25); }
+.g-rating.is-dark .g-stars .on { color: #ffcf4a; }
+.g-rating.is-dark .g-rating-text strong { color: #fff; }
+.g-rating.is-compact { gap: 7px; min-height: 38px; padding: 0; border: 0; background: none; box-shadow: none; font-size: .8rem; color: #526671; }
+.g-rating.is-compact:hover { translate: none; box-shadow: none; color: var(--color-action); }
+.g-rating.is-compact .g-rating-score { min-width: 0; height: 22px; padding: 0 7px; font-size: .74rem; }
+.site-topbar-lead { display: flex; align-items: center; gap: 22px; }
+.site-topbar-lead .g-rating { padding-left: 22px; border-left: 1px solid #dbe8ee; border-radius: 0; }
+/* Room for the rating: the separate "Sunday · Closed" item shows only on wide screens. */
+@media (max-width: 1599px) { .site-topbar-closed { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .g-rating:hover { translate: none; } }
