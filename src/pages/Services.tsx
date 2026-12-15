@@ -1,68 +1,16 @@
-import ConcernIllustration from "../components/ConcernIllustration"
+import ConcernExplorer from "../components/ConcernExplorer"
 import FAQAccordion from "../components/FAQAccordion"
 import { ArrowRight, Clock, Mail, Phone, Pin } from "../components/Icons"
 import OpenStatus from "../components/OpenStatus"
 import Reveal from "../components/Reveal"
 import WhatsAppCTA from "../components/WhatsAppCTA"
-import { clinic, getService, images, pricing, services, showPreviewNotices, type Service } from "../config/site"
-import { concerns, servicesPageFaqs, type Concern } from "../config/servicesPage"
+import { clinic, images, pricing, services, showPreviewNotices, type Service } from "../config/site"
+import { servicesPageFaqs } from "../config/servicesPage"
 import { Link } from "../lib/router"
 import { srcSet } from "../lib/images"
-import { bookingMessage, formatFee, formatPrice } from "../lib/whatsapp"
+import { formatFee, formatPrice } from "../lib/whatsapp"
 import "./services.css"
 import { phoneHref, phoneIntl, phoneLocal } from '../lib/phone'
-
-/** Keeps the arrow on the same line as the last word of the name. */
-function NameWithArrow({ name }: { name: string }) {
-  const cut = name.lastIndexOf(" ")
-  return (
-    <>
-      {name.slice(0, cut + 1)}
-      <span className="whitespace-nowrap">{name.slice(cut + 1)}<ArrowRight size={15} aria-hidden /></span>
-    </>
-  )
-}
-
-function ConcernCard({ concern: c }: { concern: Concern }) {
-  const titleId = `concern-${c.id}`
-  return (
-    <li className="services-concern spotlight lift" aria-labelledby={titleId}>
-      <div className="services-concern-art">
-        <ConcernIllustration concern={c.id} />
-      </div>
-      <h3 id={titleId}>{c.title}</h3>
-      <p className="services-concern-signs">{c.signs}</p>
-      <p className="services-concern-label">Treatments that can help</p>
-      <ul>
-        {c.treatments.map(({ slug, when }) => {
-          const s = getService(slug)
-          if (!s) return null
-          return (
-            <li key={slug}>
-              <Link to={`/services/${s.slug}/`} className="services-concern-link" aria-label={`${s.name}: treatment details and fees`}>
-                <span className="services-concern-name"><NameWithArrow name={s.name} /></span>
-                <span className="services-concern-when">{when}</span>
-              </Link>
-              <div className="services-concern-book">
-                <span className="services-concern-fee">
-                  {formatFee(s.fee)}
-                  {s.fee.amount !== null && s.fee.basis && <small>{s.fee.basis.toLowerCase()}</small>}
-                </span>
-                <WhatsAppCTA
-                  label="Book now"
-                  message={bookingMessage(s.name, c.title)}
-                  variant="secondary"
-                  iconSize={16}
-                  className="services-book-btn"
-                />
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </li>
-  )
-}
 
 function FeeRow({ service: s }: { service: Service }) {
   return (
@@ -107,7 +55,7 @@ export default function Services() {
               yours to see the treatments that can help and what they cost.
             </p>
             <div className="services-hero-actions enter enter-4">
-              <a href="#concerns" className="btn btn-primary">
+              <a href="#concern-explorer" className="btn btn-primary">
                 Find your concern <ArrowRight size={17} />
               </a>
               <a href="#fees" className="text-link">
@@ -148,22 +96,23 @@ export default function Services() {
               <h2 id="concerns-title">Tell us what is bothering you.</h2>
             </div>
             <p>
-              Each concern lists the treatments that may help. Your dentist
-              confirms the right one after an examination.
+              Choose the concern closest to yours to see the treatments that
+              may help. Your dentist confirms the right one after an
+              examination.
             </p>
           </div>
-          <Reveal as="ul" bare className="services-concerns stagger">
-            {concerns.map((c) => (
-              <ConcernCard key={c.id} concern={c} />
-            ))}
-            <li className="services-concern services-concern-unsure lift">
+          <div id="concern-explorer" className="cx-anchor">
+            <ConcernExplorer />
+          </div>
+          <Reveal className="services-unsure">
+            <div>
               <h3>Not sure what you need?</h3>
-              <p className="services-concern-signs">
+              <p>
                 That is completely fine. Tell us what you are noticing and the
                 team will suggest the right first appointment.
               </p>
-              <WhatsAppCTA label="Describe your concern" arrow />
-            </li>
+            </div>
+            <WhatsAppCTA label="Describe your concern" arrow />
           </Reveal>
         </div>
       </section>

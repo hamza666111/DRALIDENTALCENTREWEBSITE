@@ -7,18 +7,7 @@ import { ArrowRight } from '../components/Icons'
 import { images } from '../config/site'
 import { visibleClinicians } from '../lib/clinicians'
 import './team.css'
-
-/** True while the media query matches. */
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(query)
-    const sync = () => setMatches(mq.matches)
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [query])
-  return matches
-}
+import { useMediaQuery } from '../lib/useMediaQuery'
 
 export default function Team() {
   const team = visibleClinicians()

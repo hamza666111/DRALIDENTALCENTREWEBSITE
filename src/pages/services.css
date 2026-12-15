@@ -82,49 +82,15 @@
   .services-closing > div { flex-direction: column; align-items: start; gap: 22px; }
   .services-closing .btn { width: 100%; }
 }
-@media (max-width: 639px) {
-}
-@media (prefers-reduced-motion: reduce) {
-}
 
-/* "What brings you in?": concern cards, each listing the treatments that can help. */
-.services-concerns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.services-concern { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid #dfedf2; border-radius: 10px; background: #fff; }
-.services-concern-art { display: grid; place-items: center; height: 150px; margin: -8px -8px 20px; border-radius: 8px; background: linear-gradient(135deg, #f2fafd, #e4f3f9); }
-.services-concern-art svg { width: 100%; height: 100%; max-width: 230px; }
-.services-concern h3 { font-size: 1.6rem; color: #142c35; }
-.services-concern-signs { margin-top: 10px; font-size: .92rem; }
-.services-concern-label { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e3edf2; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #00799c !important; }
-.services-concern ul { margin-top: 6px; }
-.services-concern ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-block: 12px; }
-.services-concern ul > li + li { border-top: 1px solid #eef4f7; }
-.services-concern-link { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 4px 8px; margin: -4px -8px; border-radius: 7px; transition: background-color 150ms ease; }
-.services-concern-link:hover { background: #f0f8fb; }
-.services-concern-link:hover .services-concern-name { text-decoration: underline; text-underline-offset: 3px; }
-.services-concern-name { font-weight: 600; color: #006b91; }
-.services-concern-name svg { display: inline; vertical-align: -2px; margin-left: 4px; }
-.services-concern-when { font-size: .87rem; color: #526671; }
-.services-concern-book { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.services-concern-fee { font-size: .85rem; font-weight: 600; color: #142c35; text-align: right; white-space: nowrap; }
-.services-concern-fee small { display: block; font-size: .78rem; font-weight: 500; color: #526671; }
-.services-page .services-book-btn { min-height: 44px; padding: 8px 14px; gap: 6px; font-size: .82rem; border-color: #bfe0d0; background: #f1faf5; color: #0f6b45; white-space: nowrap; }
-.services-page .services-book-btn:hover { background: #e2f5ea; border-color: #1f9d63; }
-.services-concern-unsure { justify-content: center; gap: 4px; background: linear-gradient(135deg, #f2fafd, #e2f3fa); border-color: #cfe7f1; }
-.services-concern-unsure .btn { margin-top: 18px; width: fit-content; }
 
 /* Fee list */
 .services-fee-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-top: 8px; }
 .services-fee-footnote { margin-top: 22px; font-size: .9rem; max-width: 80ch; }
 @media (max-width: 1199px) {
-  .services-concerns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .services-fee-list { gap: 0 32px; }
 }
 @media (max-width: 767px) {
-  .services-concerns { grid-template-columns: 1fr; gap: 14px; }
-  .services-concern { padding: 20px; }
-  .services-concern h3 { font-size: 1.45rem; }
-  .services-concern-art { height: 130px; margin: -4px -4px 16px; }
-  .services-concern-unsure .btn { width: 100%; }
   .services-fee-list { grid-template-columns: 1fr; }
 }
 
@@ -139,35 +105,7 @@
 .services-hero-chip .data { color: #006b91; }
 .services-hero-chip-sep { width: 1px; height: 14px; background: #b9d6e1; }
 
-/* Concern cards */
-.services-concern { border-color: #e1edf2; transition: transform var(--t2) var(--ease), box-shadow var(--t2) var(--ease), border-color var(--t2) ease; }
-.services-concern:hover { border-color: #c4e2ed; }
-.services-concern-art { position: relative; overflow: hidden; }
-.services-concern-art::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(7, 136, 184, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(7, 136, 184, .07) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(circle at 50% 50%, #000, transparent 75%); opacity: .6; transition: opacity var(--t2) ease; }
-.services-concern:hover .services-concern-art::before { opacity: 1; }
-.services-concern-art svg { position: relative; transition: scale var(--t3) var(--ease); }
-.services-concern:hover .services-concern-art svg { scale: 1.05; }
-.services-concern-label { font-family: var(--font-mono); font-weight: 500 !important; letter-spacing: .12em !important; }
-.services-concern-fee { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.01em; }
 
-/* Illustrations come alive on hover (individual transform properties, so the SVG's own
-   positioning is kept). */
-.services-concern svg :is(.ci-zap, .ci-sparkle, .ci-drip, .ci-pulse, .ci-fall) { transform-box: fill-box; transform-origin: center; }
-@keyframes ci-zap { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: .35; scale: .8; } }
-@keyframes ci-twinkle { 0%, 100% { opacity: 1; scale: 1; rotate: 0deg; } 50% { opacity: .45; scale: .6; rotate: 45deg; } }
-@keyframes ci-drip { 0% { translate: 0 0; opacity: 1; } 80% { translate: 0 6px; opacity: 0; } 100% { translate: 0 0; opacity: 0; } }
-@keyframes ci-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-@keyframes ci-fall { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 2px 4px; rotate: 14deg; } }
-@keyframes ci-dash { to { stroke-dashoffset: -16; } }
-.services-concern:hover .ci-zap { animation: ci-zap 900ms ease-in-out infinite; }
-.services-concern:hover .ci-sparkle { animation: ci-twinkle 1.4s ease-in-out infinite; }
-.services-concern:hover .ci-sparkle:nth-of-type(2n) { animation-delay: -.7s; }
-.services-concern:hover .ci-drip { animation: ci-drip 1.6s ease-in infinite; }
-.services-concern:hover .ci-pulse { animation: ci-pulse 1s ease-in-out infinite; }
-.services-concern:hover .ci-fall { animation: ci-fall 1.2s var(--ease) infinite; }
-.services-concern:hover .ci-dash { animation: ci-dash 1s linear infinite; }
-.ci-stain { transition: opacity var(--t3) var(--ease); }
-.services-concern:hover .ci-stain { opacity: .8; }
 
 /* Fee list as a clean price sheet: name, dotted leader, price. */
 .services-fee-list { display: block; columns: 2; column-gap: 56px; }
@@ -199,17 +137,21 @@
 .services-closing > div { position: relative; z-index: 1; }
 
 @media (max-width: 767px) {
-  .services-concern ul > li { grid-template-columns: 1fr; gap: 10px; }
-  .services-concern-book { flex-direction: row; align-items: center; justify-content: space-between; }
-  .services-concern-fee { text-align: left; }
-  .services-concern-fee { min-width: 0; white-space: normal; }
   .services-hero-actions .btn { width: 100%; }
   .services-hero-chip { left: 10px; bottom: 10px; padding: 8px 12px; font-size: .78rem; }
   .services-fee-row { flex-wrap: wrap; }
   .services-fee-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .services-concern:hover .services-concern-art svg { scale: 1; }
   .services-closing::after { display: none; }
-  .services-concern svg * { animation: none !important; }
+}
+
+
+/* "Not sure" banner under the concern explorer */
+.services-unsure { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 22px; padding: 22px 26px; border: 1px solid #cfe7f1; border-radius: 18px; background: linear-gradient(135deg, #f2fafd, #e2f3fa); }
+.services-unsure h3 { font-size: 1.5rem; }
+.services-unsure p { margin-top: 4px; font-size: .92rem; max-width: 60ch; }
+.services-unsure .btn { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .services-unsure { flex-direction: column; align-items: stretch; padding: 20px; }
 }
