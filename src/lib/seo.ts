@@ -1,3 +1,4 @@
+import { formatFeeWithBasis } from './whatsapp'
 import { servicesPageFaqs } from '../config/servicesPage'
 import { articleBodies, clinic, getService, hasPublishedArticles, hasResults, hasVideos, pricing, seo, services, showDrafts } from '../config/site'
 import { findVisibleArticle } from './articles'
@@ -72,8 +73,8 @@ const pages: Record<string, { title: string; description: string; crumb?: string
     crumb: 'Results & reviews',
   },
   'international-clients': {
-    title: `Dental Treatment in Lahore for Overseas Pakistanis | ${clinic.name}`,
-    description: 'Visiting Pakistan from the UK, USA, Canada, the Gulf or Australia? Book an online consultation, then plan your dental treatment around your trip home with clear PKR fees.',
+    title: `Dental Care for Overseas Pakistanis | ${clinic.name}`,
+    description: 'Visiting Pakistan from the UK, USA, Canada, the Gulf or Australia? Book an online consultation and plan dental treatment around your trip home.',
     crumb: 'International clients',
   },
   videos: {
@@ -82,12 +83,12 @@ const pages: Record<string, { title: string; description: string; crumb?: string
     crumb: 'Videos',
   },
   team: {
-    title: `Meet Our Qualified Dentists & Care Team | ${clinic.name}`,
-    description: 'Meet Dr. Ali Azhar (Founder), Dr. Maria Khan (braces and clear aligners) and Dr. Usman Tariq (oral surgery) at Dr Ali Dental Centre. PMDC-registered dentists and gentle care in Lahore.',
+    title: `Meet Our Dentists | ${clinic.name}`,
+    description: 'Meet Dr. Ali Azhar (founder), Dr. Maria Khan (braces and clear aligners) and Dr. Usman Tariq (oral surgery): PMDC-registered dentists in Lahore.',
     crumb: 'Team',
   },
   about: {
-    title: `About Our Gentle Dental Practice & Care | ${clinic.name}`,
+    title: `About Our Dental Practice | ${clinic.name}`,
     description: 'Discover our patient-first philosophy: unhurried appointments, transparent communication, and long-term oral health. Learn more about our gentle clinic.',
     crumb: 'About',
   },
@@ -97,17 +98,17 @@ const pages: Record<string, { title: string; description: string; crumb?: string
     crumb: 'Blog',
   },
   contact: {
-    title: `Book Dental Appointment & Clinic Location | ${clinic.name}`,
+    title: `Contact & Book an Appointment | ${clinic.name}`,
     description: 'Get in touch with our clinic to schedule your dental visit. Find opening hours, contact details, clinic directions, or request your appointment via WhatsApp.',
     crumb: 'Contact',
   },
   privacy: {
-    title: `Privacy Policy & Patient Data Protection | ${clinic.name}`,
+    title: `Privacy Policy | ${clinic.name}`,
     description: 'Learn how we handle and protect personal information submitted through our website. Read our transparent patient privacy policy and data rights.',
     crumb: 'Privacy policy',
   },
   accessibility: {
-    title: `Accessibility Statement & Clinic Access | ${clinic.name}`,
+    title: `Accessibility Statement | ${clinic.name}`,
     description: 'Read our commitment to web and on-site accessibility, keyboard navigation, screen-reader support, and inclusive patient care facilities.',
     crumb: 'Accessibility statement',
   },
@@ -172,6 +173,12 @@ function clinicPriceRange(): string {
   return `${pricing.currency} ${Math.min(...amounts).toLocaleString('en-US')} – ${Math.max(...amounts).toLocaleString('en-US')}`
 }
 
+/** Shorten text to fit search results (about 160 characters), at a word boundary. */
+const clip = (t: string, max = 158) => {
+  const s = t.replace(/\s+/g, ' ').trim()
+  return s.length <= max ? s : s.slice(0, s.lastIndexOf(' ', max - 1)).replace(/[,;:]$/, '') + '…'
+}
+
 /**
  * Compiles comprehensive SEO metadata, social graph tags, and machine-readable JSON-LD schemas.
  */
@@ -210,8 +217,8 @@ export function metaFor(route: Route, path: string): Meta {
       noindex = true
     } else {
       m = {
-        title: `${s.name} Treatment, Process & Pricing | ${clinic.name} Clinic`,
-        description: `Learn what to expect from ${s.name.toLowerCase()} at DADC: step-by-step treatment journey, suitability criteria, clear fees, and aftercare. Book via WhatsApp.`,
+        title: `${s.name} in Lahore | ${clinic.name}`,
+        description: clip(`${s.summary} ${s.fee.amount !== null ? `Fee: ${formatFeeWithBasis(s.fee)}.` : ''} Book in Lahore on WhatsApp.`),
       }
       crumbs = [homeCrumb, { name: 'Services', path: '/services/' }, { name: s.name, path }]
       if (s.image) {
@@ -319,7 +326,7 @@ export function metaFor(route: Route, path: string): Meta {
     } else {
       ogType = 'article'
       m = {
-        title: `${a.title} | ${clinic.name} Oral Health Journal`,
+        title: `${a.title} | ${clinic.name}`,
         description: a.excerpt,
       }
       crumbs = [homeCrumb, { name: 'Blog', path: '/blog/' }, { name: a.title, path }]

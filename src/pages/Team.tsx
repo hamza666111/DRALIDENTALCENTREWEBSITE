@@ -138,7 +138,7 @@ export default function Team() {
                               <p className="mt-0.5 truncate text-[0.82rem] font-semibold text-action">
                                 {c.role}
                               </p>
-                              <p className="data mt-0.5 truncate text-[0.72rem] text-muted">
+                              <p className="data mt-0.5 truncate text-[0.76rem] text-muted">
                                 {c.qualifications?.[0] ?? 'Verified PMDC Registered'}
                               </p>
                             </div>

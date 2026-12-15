@@ -66,18 +66,13 @@ function dadcSitemap(): Plugin {
       })
     },
     generateBundle() {
-      const xml = generateSitemapXml()
-      const baseUrl = getBaseUrl()
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sitemap.xml',
-        source: xml,
-      })
-      this.emitFile({
-        type: 'asset',
-        fileName: 'robots.txt',
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`,
-      })
+      // Until the real domain is set (VITE_SITE_URL), keep crawlers out and publish no sitemap.
+      if (!seo.domain) {
+        this.emitFile({ type: 'asset', fileName: 'robots.txt', source: 'User-agent: *\nDisallow: /\n' })
+        return
+      }
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: generateSitemapXml() })
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${getBaseUrl()}/sitemap.xml\n` })
     },
   }
 }

@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "sitemap": "node scripts/generate-sitemap.mjs",
     "format": "oxfmt",
     "build:spa": "vite build"
   },

@@ -1,26 +1,27 @@
 # DADC dental clinic website
 
-React 19 + TypeScript + Vite + Tailwind CSS v4. Client-rendered single-page app with a small built-in router (no extra routing library).
+React 19 + TypeScript + Vite + Tailwind CSS v4, pre-rendered to static HTML at build time, with a small built-in router.
 
-> Status: **not production-ready.** Clinic facts, fees, clinical review, booking delivery, logo and domain are still missing. See "Before public launch".
+> **Start with [HANDOFF.md](HANDOFF.md):** the complete guide to how the site works, its structure, content, rules and open items.
 
 ## Routes
 
-| Route | File | Notes |
-| --- | --- | --- |
-| `/` | `src/pages/Home.tsx` | Hero, treatment index, booking steps, reserved reviews/cases, articles, visit info |
-| `/services/` | `src/pages/Services.tsx` | Category filter, treatment list, fee table, FAQs |
-| `/services/[slug]/` | `src/pages/ServiceDetail.tsx` | One template for every service in config |
-| `/work/` | `src/pages/Work.tsx` | Consented cases + accessible before/after control |
-| `/reviews/` | `src/pages/Reviews.tsx` | Genuine reviews only |
-| `/about/` | `src/pages/About.tsx` | Story, Listen/Explain/Care, team, clinic space |
-| `/blog/` | `src/pages/Blog.tsx` | Search, category filter, pagination (7 per page) |
-| `/blog/[slug]/` | `src/pages/Article.tsx` | Reusable article template |
-| `/contact/` | `src/pages/Contact.tsx` | WhatsApp, details, map, appointment request form |
-| `/privacy/`, `/accessibility/` | `src/pages/Legal.tsx` | Owner-review fields highlighted |
-| anything else | `src/pages/NotFound.tsx` | 404 with links to Home, Services, Contact |
+| Route | File |
+| --- | --- |
+| `/` | `src/pages/Home.tsx` |
+| `/services/` | `src/pages/Services.tsx` |
+| `/services/[slug]/` | `src/pages/ServiceDetail.tsx` |
+| `/team/` | `src/pages/Team.tsx` |
+| `/about/` | `src/pages/About.tsx` |
+| `/international-clients/` | `src/pages/InternationalClients.tsx` |
+| `/results/` (also `/work/`, `/reviews/`) | `src/pages/Results.tsx` (live once real cases or reviews exist) |
+| `/videos/` | `src/pages/Videos.tsx` (live once real videos exist) |
+| `/blog/`, `/blog/[slug]/` | `src/pages/Blog.tsx`, `src/pages/Article.tsx` (live once an article is reviewed) |
+| `/contact/` | `src/pages/Contact.tsx` |
+| `/privacy/`, `/accessibility/` | `src/pages/Legal.tsx` |
+| anything else | `src/pages/NotFound.tsx` |
 
-Routing: `src/lib/router.tsx` (`matchRoute`, `Link`, history API, back/forward). Use `<Link to="/path/">` for internal links.
+Routing: `src/lib/router.tsx`; page code splitting: `src/routes.tsx`. Use `<Link to="/path/">` for internal links.
 
 ## Components (`src/components/`)
 

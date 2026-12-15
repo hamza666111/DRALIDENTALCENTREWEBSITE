@@ -204,7 +204,7 @@
 }
 
 /* Treatment title links: at least 44px tall to tap, without shifting the layout. */
-.home-treatment-copy h3 a { display: inline-block; padding-block: 6px; margin-block: -6px; }
+.home-treatment-copy h3 a { display: inline-block; padding-block: 9px; margin-block: -9px; }
 
 /* ── Refined visual layer ─────────────────────────────────────────────── */
 .home-page h1 em { font-style: italic; background: linear-gradient(100deg, #0a8fbf, #12a8d6 45%, #006b91); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
